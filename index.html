@@ -9754,7 +9754,7 @@ function launchExperimentalMoba(useCurrentDraft = false) {
       charge: pst === "buff" ? 20 : 15, lvl: 1, xp: 0, gold: 500, cs: 0,
       kills: 0, deaths: 0, assists: 0, dmgDealt: 0,
       range: themeRange, speed: themeSpd,
-      atkCd: 0, sigCd: 2.5, respawn: 0, recalling: false, disengaging: false,
+      atkCd: 0, sigCd: 2.5, respawn: 0, recalling: false, recallChannel: 0, disengaging: false,
       lastHitBy: null, lastHitAt: -99, castFlash: 0
     };
   };
@@ -9964,10 +9964,10 @@ function getMobaTargetPoint(st, h) {
   const macro = h.team === "Blue" ? st.blueMacro : st.redMacro;
   const focusIdx = h.team === "Blue" ? st.blueFocusIdx : st.redFocusIdx;
   const base = MOBA_BASES[h.team];
-  if (h.recalling) return { x: base.x, y: base.y, mode: "recall" };
+  if (h.recallChannel > 0) return { x: h.x, y: h.y, mode: "recall_channel" };
 
-  // Disengage / Retreat to nearest safe allied turret when low or fight is lost!
-  if (h.disengaging) {
+  // Disengage / Step to nearest safe allied turret (before channeling [B] Recall!)
+  if (h.disengaging || h.recalling) {
     const safeTurrets = st.turrets
       .filter(t => t.team === h.team && t.hp > 0)
       .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
@@ -10235,7 +10235,7 @@ function stepMoba(dt) {
     if (h.respawn > 0) {
       h.respawn -= dt;
       if (h.respawn <= 0) {
-        h.respawn = 0; h.hp = h.maxHp; h.recalling = false; h.disengaging = false;
+        h.respawn = 0; h.hp = h.maxHp; h.recalling = false; h.recallChannel = 0; h.disengaging = false;
         const b = MOBA_BASES[h.team];
         h.x = b.x + (h.team === "Blue" ? 20 : -20);
         h.y = b.y + (h.team === "Blue" ? -20 : 20);
@@ -10247,33 +10247,68 @@ function stepMoba(dt) {
     const enemyTeam = h.team === "Blue" ? "Red" : "Blue";
     const ownBase = MOBA_BASES[h.team];
     const distBase = Math.hypot(h.x - ownBase.x, h.y - ownBase.y);
-    if (distBase < 58) {
-      h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.45 * dt);
-      checkAutoBuyMobaItems(st, h);
-      if (h.hp >= h.maxHp * 0.92) { h.recalling = false; h.disengaging = false; }
-    } else if (h.hp < h.maxHp * 0.19) {
-      h.recalling = true; h.disengaging = true;
-    }
-
-    // Smart Disengage from Lost Fights + Natural Out-of-Combat Regen!
     const localAllies = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.recalling && Math.hypot(a.x - h.x, a.y - h.y) < 145).length;
     const localEnemies = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < 145).length;
+
+    // 1. Fountain Heal & Shop!
+    if (distBase < 62) {
+      h.recallChannel = 0;
+      h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.55 * dt);
+      checkAutoBuyMobaItems(st, h);
+      if (h.hp >= h.maxHp * 0.94) { h.recalling = false; h.disengaging = false; }
+    } else if (h.hp < h.maxHp * 0.22) {
+      h.recalling = true; h.disengaging = true;
+    } else if (!h.recalling && localEnemies === 0 && !st.boss && !st.majorFight) {
+      // Strategic Item-Spike Reset: Recall to shop when holding enough gold for next completed item!
+      const track = MOBA_ITEM_TIERS[h.itemClass] || MOBA_ITEM_TIERS.Fighter;
+      const nextIt = track[h.itemsBought];
+      if (nextIt && h.gold >= nextIt.cost + 220) {
+        h.recalling = true;
+      }
+    }
+
+    // 2. League-Style [B] Recall Channel -> Instant Teleport to Fountain (NO walking across the map!)
+    if (h.recalling && distBase >= 62) {
+      if (localEnemies === 0) {
+        if (h.recallChannel <= 0) {
+          h.recallChannel = 2.4; // Crisp 2.4s channel
+        } else {
+          h.recallChannel -= dt;
+          if (h.recallChannel <= 0) {
+            st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 28, color: "#38bdf8", life: 0.45 });
+            h.x = ownBase.x + (h.team === "Blue" ? 18 : -18);
+            h.y = ownBase.y + (h.team === "Blue" ? -18 : 18);
+            h.recallChannel = 0;
+            h.hp = h.maxHp;
+            h.recalling = false;
+            h.disengaging = false;
+            checkAutoBuyMobaItems(st, h);
+            st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 32, color: "#38bdf8", life: 0.45 });
+            return;
+          }
+        }
+      } else {
+        h.recallChannel = 0; // Enemy nearby -> step to turret safety first!
+      }
+    } else {
+      h.recallChannel = 0;
+    }
+
+    // 3. Smart Disengage from Lost Fights + Natural Out-of-Combat Regen!
     if (localEnemies === 0 && h.hp < h.maxHp) {
       h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.024 * dt);
     }
     const aggroTurret = st.turrets.find(t => t.team === enemyTeam && t.hp > 0 && t.aggroHeroId === h.id);
     if (aggroTurret && h.hp < h.maxHp * 0.48) {
-      h.disengaging = true; // Drop turret aggro cleanly!
+      h.disengaging = true;
     } else if (localEnemies >= localAllies + 2 && h.hp < h.maxHp * 0.55) {
-      h.disengaging = true; // Outnumbered in lost fight -> retreat!
-    } else if (h.hp < h.maxHp * 0.22 && localEnemies > 0) {
+      h.disengaging = true;
+    } else if (h.hp < h.maxHp * 0.24 && localEnemies > 0) {
       h.disengaging = true;
     } else if (h.disengaging && !h.recalling && localEnemies === 0) {
-      if (h.hp >= h.maxHp * 0.36) h.disengaging = false;
-      else h.recalling = true; // Low and safe -> finish recalling to fountain!
+      if (h.hp >= h.maxHp * 0.38) h.disengaging = false;
+      else h.recalling = true; // Safe & low -> channel [B] Recall right here!
     }
-    // Auto-buy items when safe with enough gold (keeps builds snappy like Esports Godfather!)
-    if (!localEnemies && h.gold >= 900) checkAutoBuyMobaItems(st, h);
 
     h.atkCd = Math.max(0, h.atkCd - dt);
     h.sigCd = Math.max(0, h.sigCd - dt);
@@ -10295,7 +10330,7 @@ function stepMoba(dt) {
 
     // Target acquisition with League-Style Dive Discipline (NO suicide chasing into turrets!)
     let target = null, targetKind = null;
-    if (!h.recalling && !h.disengaging) {
+    if (!h.recalling && !h.disengaging && h.recallChannel <= 0) {
       let bestHero = null, bestD = h.range + 48;
       for (const e of st.heroes) {
         if (e.team === enemyTeam && e.respawn <= 0) {
@@ -10341,6 +10376,11 @@ function stepMoba(dt) {
     const applyHeroHit = (tgt, baseDmg) => {
       let dmg = baseDmg;
       if (targetKind === "hero") {
+        // Interrupt enemy Recall channel on damage!
+        if (tgt.recallChannel > 0) {
+          tgt.recallChannel = 0;
+          st.floats.push({ x: tgt.x, y: tgt.y - 18, text: "⚡ INTERRUPTED!", color: "#38bdf8", life: 0.9 });
+        }
         // 1. Real 5-Color Matchup Edge (±8%)
         const muWr = getThemeMatchupWR(h.champ.color, tgt.champ.color);
         dmg *= 1 + (muWr - 50) * 0.015;
@@ -10779,6 +10819,13 @@ function renderMobaCanvas() {
     const isFocus = h.team === "Blue" && st.blueFocusIdx === h.idx;
     const r = 13.5;
     ctx.save();
+    if (h.recallChannel > 0) {
+      const prog = clamp(1 - (h.recallChannel / 2.4), 0, 1);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(h.x, h.y, r + 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(h.x, h.y, r + 6, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
+    }
     if (isFocus) {
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.arc(h.x, h.y, r + 5.5, 0, Math.PI * 2); ctx.stroke();
@@ -10805,9 +10852,10 @@ function renderMobaCanvas() {
     ctx.fillStyle = "rgba(5,7,12,0.92)"; ctx.fillRect(h.x - 16, h.y - 23, 32, 6);
     ctx.fillStyle = h.team === "Blue" ? "#38bdf8" : "#ef4444"; ctx.fillRect(h.x - 15, h.y - 22, 30 * hpPct, 3);
     ctx.fillStyle = h.charge >= 100 ? "#fde047" : "#a855f7"; ctx.fillRect(h.x - 15, h.y - 18.5, 30 * (h.charge / 100), 1.5);
-    ctx.fillStyle = h.disengaging ? "#fde047" : "#f8fafc";
+    ctx.fillStyle = h.recallChannel > 0 ? "#38bdf8" : (h.disengaging ? "#fde047" : "#f8fafc");
     ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`${isFocus ? "⭐" : ""}${h.role} L${h.lvl}${h.disengaging ? " 🏃" : ""}`, h.x, h.y + 22);
+    const statusIcon = h.recallChannel > 0 ? " [B]" : (h.disengaging ? " 🏃" : "");
+    ctx.fillText(`${isFocus ? "⭐" : ""}${h.role} L${h.lvl}${statusIcon}`, h.x, h.y + 22);
     ctx.restore();
   });
 
