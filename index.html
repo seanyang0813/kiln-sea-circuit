@@ -1160,8 +1160,8 @@
       <div class="hud-pill" data-testid="active-patch-pill" id="topbar-patch-pill" style="color:var(--brass-bright)">Patch 1.0</div>
       <div class="hud-pill" data-testid="club-budget" id="club-budget">$2,400,000</div>
       <div class="hud-pill" data-testid="club-record" id="club-record">0W - 0L</div>
-      <button class="btn btn-sm btn-gold" data-testid="btn-quick-exhibition" id="btn-quick-exhibition" onclick="launchQuickExhibition()">Quick Setpiece</button>
-      <button class="btn btn-sm" data-testid="btn-exp-moba" id="btn-exp-moba" onclick="launchExperimentalMoba(false)" title="Experimental real-time 5v5 full-map League-style MOBA mode with lanes, minions, turrets, junglers, and macro calls" style="border-color:rgba(56,189,248,0.65);color:#7dd3fc">🧪 Exp MOBA</button>
+      <button class="btn btn-sm btn-gold" data-testid="btn-exp-moba" id="btn-exp-moba" onclick="launchExperimentalMoba(false)" title="Default Mode: Real-time 5v5 full-map League-style Pro MOBA with lanes, minions, turrets, objectives, and live coach shotcalls">⚔ Pro MOBA</button>
+      <button class="btn btn-sm" data-testid="btn-quick-exhibition" id="btn-quick-exhibition" onclick="launchQuickExhibition()" title="Fast single-arena 5v5 Setpiece Clash exhibition">Quick Setpiece</button>
       <button class="btn btn-sm" data-testid="btn-audio-toggle" id="btn-audio-toggle" onclick="toggleAudioMute()">SFX: On</button>
       <button class="btn btn-sm" data-testid="btn-reset-career" id="btn-reset-career" onclick="resetCareerSave()" title="Reset saved career to fresh Season 1">Reset</button>
     </div>
@@ -1179,6 +1179,7 @@
   <!-- ==================== HUB 1: WAR HALL & ROSTER PLAQUES ==================== -->
   <div id="hub-club" class="hub-view">
     <div id="club-exec-strip"></div>
+    <div id="club-encounter-strip"></div>
 
     <div class="panel">
       <div class="panel-title">
@@ -1419,13 +1420,13 @@
           <button class="btn btn-sm btn-gold" id="btn-draft-hints" onclick="toggleDraftHints()" title="Cycle 2-Layer Draft Hints: L1 Meta (Patch OP &amp; Tiers) → L2 Assist (Adds Suggestions &amp; vs-Red Matchups) → OFF (Pro)">💡 Hints: L1 Meta</button>
           <button class="btn btn-sm" id="btn-draft-guide" onclick="toggleDraftGuide()">📖 Draft Guide</button>
           <button class="btn btn-gold btn-sm" data-testid="btn-ai-suggest" id="btn-ai-suggest" onclick="aiSuggestTurn()">AI Pick/Ban</button>
-          <button class="btn btn-sm" id="btn-draft-to-moba" onclick="launchExperimentalMoba(true)" disabled title="Play this freshly drafted 5v5 comp in Experimental Full-Map League-Style MOBA mode">🧪 Play in MOBA</button>
-          <button class="btn btn-green btn-sm" data-testid="btn-confirm-draft" id="btn-confirm-draft" onclick="confirmDraftToLaning()" disabled>Confirm Draft → Laning</button>
+          <button class="btn btn-sm" data-testid="btn-confirm-draft" id="btn-confirm-draft" onclick="confirmDraftToLaning()" disabled title="Optional fast mode: Skip straight into 2-Clash Setpiece Laning &amp; Pit Grid">Quick Setpiece →</button>
+          <button class="btn btn-green btn-sm" id="btn-draft-to-moba" onclick="launchExperimentalMoba(true)" disabled title="Default Mode: Play this drafted 5v5 comp in Full-Map League-Style Pro MOBA (records full Circuit result &amp; MVP!)">⚔ Play Pro MOBA (Default) →</button>
         </div>
       </div>
       <div id="draft-guide-panel" class="hidden" style="background:rgba(14,11,17,0.96);border:2px solid var(--ink);outline:1.5px solid var(--brass);padding:10px 12px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink);font-size:11.5px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-          <strong style="font-family:var(--font-display);color:var(--brass-bright);font-size:13px">📖 Pro Draft Guide — 5 Unified Color Styles &amp; What Beats What</strong>
+          <strong style="font-family:var(--font-display);color:var(--brass-bright);font-size:13px">📖 Pro Draft Guide — 5 Unified Color Styles, Multi-Color Guilds &amp; Counters</strong>
           <button class="btn btn-xs" onclick="toggleDraftGuide()">Close ✕</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:7px;font-size:10.5px">
@@ -1436,9 +1437,10 @@
           <div style="background:rgba(59,7,100,0.42);border:1.5px solid #c084fc;padding:5px 7px"><strong style="color:#e9d5ff">☠ Black = Pick</strong><br/>Lockdown &amp; Flank<br/><span style="color:#86efac">Beats: ❄Blue, 🌿Green</span><br/><span style="color:#fda4af">Loses: 🔥Red, ☀White</span></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;color:var(--bone-dim);font-size:11px">
-          <span><strong style="color:var(--brass-bright)">1. One Color = One Playstyle:</strong> No duplicate jargon — Red IS Engage, White IS Disengage, Green IS Poke, Blue IS Control, Black IS Pick.</span>
-          <span><strong style="color:var(--brass-bright)">2. 🔀 Flex Picks:</strong> Multi-lane heroes (e.g. <code>TOP/MID</code>) are safe early blind-picks that hide your lane assignments!</span>
-          <span><strong style="color:var(--brass-bright)">3. 2-Layer Hints &amp; Auto-Items:</strong> <code>L1 Meta</code> shows general Patch OP &amp; Tiers; <code>L2 Assist</code> adds Suggested Picks &amp; vs-Red Matchups; <code>OFF</code> is pure Pro. Items auto-equip for every lane.</span>
+          <span><strong style="color:var(--brass-bright)">1. Mono-Court (3+ Same Color):</strong> Unlocks peak mono-theme combat spikes (e.g. 3+🔥 Inferno Dive), but exposes a clear counter color.</span>
+          <span><strong style="color:var(--brass-bright)">2. Dual-Color Guilds (Pairing 2 Colors — e.g. 🔥Red + ❄Blue = ⚡Tempest Dive):</strong> Mixing colors is <em>not</em> punished — every pair unlocks a real Guild Passive &amp; covers each other's counters!</span>
+          <span><strong style="color:var(--brass-bright)">3. 🌈 Prism Flex (4–5 Colors):</strong> Zero hard color counters (+6% Adaptability) — wins via Hook Combos &amp; Flex Lanes.</span>
+          <span><strong style="color:var(--brass-bright)">4. 2-Layer Hints &amp; Auto-Items:</strong> <code>L1 Meta</code> shows Patch Tiers; <code>L2 Assist</code> adds Suggested Picks &amp; vs-Red Matchups; <code>OFF</code> is pure Pro.</span>
         </div>
       </div>
       <div class="fearless-strip hidden" data-testid="fearless-banner" id="draft-fearless-banner"></div>
@@ -2401,6 +2403,186 @@ function renderStarStack(ca, paMin, paMax, uid) {
   `;
 }
 
+// ==================== WEEKLY CLUB ENCOUNTERS & MANAGER DILEMMAS ====================
+const CLUB_ENCOUNTERS = [
+  {
+    id: "sponsor_media",
+    icon: "📺",
+    title: "Title Sponsor Media Blitz vs Closed Scrim Block",
+    desc: "Kiln-Forge Energy wants your starting five for an afternoon broadcast shoot, cutting into today's scrim block.",
+    choices: [
+      { label: "💰 Film Media Shoot (+$320k Budget)", apply: () => { state.budget += 320000; return "Banked +$320,000 sponsor bonus! Fans loved the roster hype reel."; } },
+      { label: "🧠 Cancel & Run Scrims (+30% Growth All)", apply: () => { state.roster.forEach(p => { p.trainProg = Math.min(95, (p.trainProg || 0) + 30); }); return "Intense 6-game scrim block boosted all 5 starters by +30% Training Growth!"; } }
+    ]
+  },
+  {
+    id: "viral_prodigy",
+    icon: "🌟",
+    title: "Viral SoloQ Prodigy Highlight Clip",
+    desc: "An 18-year-old ladder phenom just went 19-0 in Challenger VODs. Rival orgs are already DMing their agent.",
+    choices: [
+      { label: "🔎 Invite to Urgent Scout Board (-$45k)", apply: () => {
+        if (state.budget < 45000) return "Not enough budget ($45k required) — scouts missed the window.";
+        state.budget -= 45000;
+        const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)];
+        const pool = CHAMPIONS.filter(c => (c.slots || []).includes(slot));
+        const p1 = (pool[0] || CHAMPIONS[0]).id, p2 = (pool[1] || CHAMPIONS[1]).id;
+        const prodigy = {
+          id: "prodigy_" + Date.now(), name: "Kai 'Sovereign' Jin", slot, age: 18,
+          trueHands: 17, trueMacro: 15, trueComp: 15, truePeak: 5.0,
+          curve: "EarlyBloom", trait: "Clutch Baron Smiter", trueNerves: "BrightLights",
+          pockets: [p1, p2], depth: 1, fee: 420000, wage: 210000, signed: false
+        };
+        state.prospects.unshift(prodigy);
+        if (state.prospects.length > 8) state.prospects.pop();
+        return `🌟 Prodigy Kai 'Sovereign' Jin (${ROLE_SHORT_MAP[slot]}, up to 5.0★ Ceiling!) added to Scout Board!`;
+      } },
+      { label: "📋 Save Cash (+1 Free Scout Slot)", apply: () => { state.scoutSlotsLeft = Math.min((state.scoutSlotsMax || 3) + 2, (state.scoutSlotsLeft || 0) + 1); return "Passed on the bidding war and freed up +1 bonus Scout Assignment this week!"; } }
+    ]
+  },
+  {
+    id: "rival_trashtalk",
+    icon: "🎤",
+    title: "Rival Coach Trash-Talk Press Conference",
+    desc: "Your next opponent's coach told reporters Sovereign Five 'only wins through lucky coin-flip fights.'",
+    choices: [
+      { label: "🔥 Fire Back Live (+1 Shotcaller Comp & +$120k)", apply: () => {
+        const sc = state.roster.find(r => r.shotcaller) || state.roster[4];
+        sc.composure = Math.min(20, sc.composure + 1);
+        state.budget += 120000;
+        return `Clip went viral! ${sc.name} gained +1 Composure (${sc.composure}) and merch spiked +$120,000!`;
+      } },
+      { label: "🧊 Stay Ice Cold (+1 Macro on Carry)", apply: () => {
+        const carry = state.roster[3] || state.roster[2];
+        carry.macro = Math.min(20, carry.macro + 1);
+        return `Zero distractions — ${carry.name} locked in on VOD review (+1 Macro → ${carry.macro})!`;
+      } }
+    ]
+  },
+  {
+    id: "bootcamp_scrim",
+    icon: "✈",
+    title: "Secret Championship Bootcamp Scrim Invite",
+    desc: "A visiting international powerhouse offered a private 5-game practice block — but wants $140k for studio & travel fees.",
+    choices: [
+      { label: "⚔ Accept Bootcamp (-$140k → +1 Hands & New Pocket)", apply: () => {
+        if (state.budget < 140000) return "Insufficient funds ($140k needed) — declined the bootcamp.";
+        state.budget -= 140000;
+        const p = state.roster[Math.floor(Math.random() * state.roster.length)];
+        p.hands = Math.min(20, p.hands + 1);
+        const cands = CHAMPIONS.filter(c => (c.slots || []).includes(p.slot) && !p.pockets.includes(c.id));
+        const newP = cands[0];
+        if (newP) p.pockets.push(newP.id);
+        return `🔥 Bootcamp paid off! ${p.name} gained +1 Hands (${p.hands})${newP ? ` & mastered ★ ${newP.name}` : ""}!`;
+      } },
+      { label: "☕ Rest Squad (+$60k Saved + +15% Growth)", apply: () => {
+        state.roster.forEach(p => { p.trainProg = Math.min(95, (p.trainProg || 0) + 15); });
+        return "Starters stayed fresh and rested (+15% Training Growth across all 5 lanes).";
+      } }
+    ]
+  },
+  {
+    id: "locker_dinner",
+    icon: "🍜",
+    title: "Jungle–Mid Synergy Friction After Scrims",
+    desc: "Your Jungler and Midlaner disagreed over early river gank timing during yesterday's review.",
+    choices: [
+      { label: "🤝 Host Team Dinner (-$60k → +1 Macro JNG & MID)", apply: () => {
+        if (state.budget < 60000) return "Budget too tight ($60k needed) — held a quick film talk instead.";
+        state.budget -= 60000;
+        if (state.roster[1]) state.roster[1].macro = Math.min(20, state.roster[1].macro + 1);
+        if (state.roster[2]) state.roster[2].macro = Math.min(20, state.roster[2].macro + 1);
+        return "Late-night ramen fixed the comms! Jungle & Mid both gained +1 Macro!";
+      } },
+      { label: "⚡ Settle It in 1v1s (+1 Hands on Midlaner)", apply: () => {
+        if (state.roster[2]) state.roster[2].hands = Math.min(20, state.roster[2].hands + 1);
+        return `Competitive fire! ${state.roster[2]?.name || "Mid"} sharpened mechanics (+1 Hands)!`;
+      } }
+    ]
+  },
+  {
+    id: "patch_insider",
+    icon: "🕵",
+    title: "Analyst Desk Meta Report & Scout Windfall",
+    desc: "Your analytics intern built an automated SoloQ tracker spotting sleeper picks and regional rookies.",
+    choices: [
+      { label: "🔭 Expand Scout Network (+2 Free Scout Reports)", apply: () => {
+        state.scoutSlotsLeft = Math.min((state.scoutSlotsMax || 3) + 3, (state.scoutSlotsLeft || 0) + 2);
+        return "Automated SoloQ alerts unlocked +2 bonus Free Scout Assignments this week!";
+      } },
+      { label: "💎 License Tool to Broadcast (+$210k Budget)", apply: () => {
+        state.budget += 210000;
+        return "Broadcast desk licensed your analytics overlay for +$210,000!";
+      } }
+    ]
+  }
+];
+
+function getActiveClubEncounter() {
+  if (typeof state.encounterIdx !== "number") state.encounterIdx = 0;
+  if (state.encounterResolvedWeek !== state.week && state.encounterLastMsg) {
+    state.encounterLastMsg = "";
+  }
+  return CLUB_ENCOUNTERS[state.encounterIdx % CLUB_ENCOUNTERS.length];
+}
+
+function resolveClubEncounter(choiceIdx) {
+  const enc = getActiveClubEncounter();
+  const ch = enc && enc.choices[choiceIdx];
+  if (!ch) return;
+  SoundEngine.confirm();
+  const outcome = ch.apply();
+  state.encounterResolvedWeek = state.week;
+  state.encounterLastMsg = `${enc.icon} ${enc.title} → ${outcome}`;
+  if (Array.isArray(state.chronicle)) state.chronicle.unshift(`Wk ${state.week} · ${state.encounterLastMsg}`);
+  saveCareer();
+  renderTopBar();
+  renderClubHQ();
+  renderScouting();
+}
+
+function triggerNextClubEncounter() {
+  SoundEngine.ui();
+  state.encounterIdx = ((state.encounterIdx || 0) + 1) % CLUB_ENCOUNTERS.length;
+  state.encounterResolvedWeek = -1;
+  state.encounterLastMsg = "";
+  saveCareer();
+  renderClubHQ();
+}
+
+function renderClubEncounter() {
+  const el = document.getElementById("club-encounter-strip");
+  if (!el) return;
+  const enc = getActiveClubEncounter();
+  const resolved = state.encounterResolvedWeek === state.week && !!state.encounterLastMsg;
+  if (resolved) {
+    el.innerHTML = `
+      <div class="panel" style="padding:9px 12px;margin-bottom:10px;border-left:4px solid var(--acid-teal);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="font-size:12px"><strong style="color:var(--acid-teal)">✓ Encounter Resolved:</strong> <span style="color:var(--bone)">${state.encounterLastMsg}</span></div>
+        <button class="btn btn-xs" onclick="triggerNextClubEncounter()">🎲 New Club Encounter</button>
+      </div>
+    `;
+    return;
+  }
+  el.innerHTML = `
+    <div class="panel" data-testid="club-encounter-card" style="padding:10px 13px;margin-bottom:10px;background:linear-gradient(100deg,rgba(24,18,34,0.96),rgba(13,17,28,0.96));border-left:4px solid var(--brass-bright)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+            <span class="badge badge-gold">⚡ Weekly Club Encounter</span>
+            <strong style="font-family:var(--font-display);font-size:14.5px;color:var(--brass-bright)">${enc.icon} ${enc.title}</strong>
+          </div>
+          <div class="sub" style="font-size:11.5px;color:#e2d9c5">${enc.desc}</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          ${enc.choices.map((c, ci) => `<button class="btn btn-sm ${ci === 0 ? "btn-gold" : "btn-primary"}" onclick="resolveClubEncounter(${ci})">${c.label}</button>`).join("")}
+          <button class="btn btn-xs" onclick="triggerNextClubEncounter()" title="Skip to another club event">↻</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderClubHQ() {
   const sc = state.roster.find(r => r.shotcaller) || state.roster[4];
   const callQ = (0.6 * sc.macro + 0.4 * sc.composure).toFixed(1);
@@ -2417,7 +2599,7 @@ function renderClubHQ() {
       <div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px">
           <span class="badge badge-red">${prev.isBo3 ? "Fearless Bo3" : "Next Circuit Match"}</span>
-          <span class="badge badge-gold">${prev.arenaId}</span>
+          <span class="badge badge-gold">⚔ Default: Pro MOBA 5v5</span>
           <span class="badge badge-green">Free Scouts: ${state.scoutSlotsLeft ?? 3}/${state.scoutSlotsMax ?? 3}</span>
         </div>
         <div class="warhall-title">Sovereign Five vs ${prev.opp.name}</div>
@@ -2429,11 +2611,12 @@ function renderClubHQ() {
         </div>
       </div>
       <div class="warhall-actions">
-        <button class="btn btn-primary" onclick="startNextMatch()">▶ Play Next Match</button>
-        <button class="btn btn-sm" onclick="launchQuickExhibition()">⚡ CitadelRing Setpiece</button>
+        <button class="btn btn-primary" onclick="startNextMatch()">▶ Draft &amp; Play Next Match</button>
+        <button class="btn btn-sm btn-gold" onclick="launchExperimentalMoba(false)">⚔ Instant Pro MOBA 5v5</button>
       </div>
     </div>
   `;
+  renderClubEncounter();
 
   const trainNoteEl = document.getElementById("roster-training-note");
   if (trainNoteEl) {
@@ -2623,6 +2806,25 @@ function renderScouting() {
     const traitTxt = pr.depth >= 2 ? `<span class="badge badge-purple hover-hint" onmouseenter="showTraitTooltip(event, '${pr.trait}')" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">${pr.trait}</span>` : `<span class="sub">Hidden Trait</span>`;
     // CRITICAL INVARIANT: Never leak hidden StageFright / BrightLights on untested rookies even at DeepReport!
     const nervesTxt = `<span class="badge hover-hint" onmouseenter="showNervesTooltip(event, 'Untested', 0)" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">Untested</span>`;
+    const starter = state.roster.find(r => r.slot === pr.slot);
+    const starterCa = starter ? calcCurrentStars(starter.hands, starter.macro, starter.composure) : 3.0;
+    const starterPeak = starter ? toHalfStars(Math.max(starterCa, starter.truePeak || (starterCa + 0.5))) : 3.5;
+    let compareHtml = "";
+    if (starter && pr.depth >= 1) {
+      const dPeak = +(sr.paMax - starterPeak).toFixed(1);
+      const peakBadge = dPeak > 0 ? `<span style="color:#4ade80">+${dPeak}★ Ceiling</span>` : dPeak < 0 ? `<span style="color:#f87171">${dPeak}★ Ceiling</span>` : `<span style="color:#cbd5e1">Same Ceiling</span>`;
+      if (pr.depth >= 2) {
+        const dH = pr.trueHands - starter.hands;
+        const dM = pr.trueMacro - starter.macro;
+        const fmt = (v, lbl) => `<strong style="color:${v > 0 ? "#4ade80" : v < 0 ? "#f87171" : "#cbd5e1"}">${v >= 0 ? "+" : ""}${v} ${lbl}</strong>`;
+        compareHtml = `<div style="margin-top:5px;padding:4px 7px;background:rgba(10,14,22,0.86);border:1px solid rgba(148,163,184,0.2);font-size:10.5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><span>vs Starter <strong>${starter.name.split(" ")[0]}</strong>: ${fmt(dH, "Hands")} · ${fmt(dM, "Macro")}</span>${peakBadge}</div>`;
+      } else {
+        compareHtml = `<div style="margin-top:5px;padding:4px 7px;background:rgba(10,14,22,0.86);border:1px solid rgba(148,163,184,0.2);font-size:10.5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><span>vs Starter <strong>${starter.name.split(" ")[0]}</strong> (Hands ${starter.hands}):</span>${peakBadge}</div>`;
+      }
+    }
+    const tryoutHtml = pr.tryoutReport
+      ? `<div style="margin-top:5px;padding:5px 8px;background:rgba(12,38,44,0.55);border:1px solid rgba(46,230,196,0.45);border-left:3px solid var(--acid-teal);font-size:10.5px;color:#e2e8f0"><strong style="color:var(--acid-teal)">🧪 Tryout Scrim:</strong> ${pr.tryoutReport.kda} · <strong>${pr.tryoutReport.dmgShare}% Team DMG</strong> · <span style="color:${pr.tryoutReport.chemColor}">${pr.tryoutReport.chem}</span><div class="sub" style="margin-top:2px;font-style:italic">"${pr.tryoutReport.quote}"</div></div>`
+      : "";
     const pips = [0, 1, 2].map(d => d <= pr.depth ? "●" : "○").join("");
     const noSlots = slotsLeft <= 0;
     const advLabel = pr.depth >= 2 ? "Deep Complete" : (noSlots ? "0/3 Left (Next Wk)" : "Assign Scout (Free)");
@@ -2646,9 +2848,12 @@ function renderScouting() {
             <div class="sub" style="margin-top:4px">${pocketsHtml}</div>
           </div>
         </div>
+        ${compareHtml}
+        ${tryoutHtml}
         <div class="scout-card-foot">
           <span style="font-weight:800;color:var(--brass-bright);font-size:14px">Buyout: ${formatMoney(pr.fee)}</span>
-          <div style="display:flex;gap:7px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${!pr.tryoutReport && !pr.signed && pr.depth >= 1 ? `<button class="btn btn-sm btn-gold" onclick="runScoutTryout(${idx})" ${state.budget < 25000 ? "disabled" : ""} title="Run a live 1-game tryout scrim ($25k) to test team chemistry &amp; lane impact">🧪 Tryout ($25k)</button>` : ""}
             <button class="btn btn-sm btn-primary" data-testid="btn-scout-advance-${idx}" onclick="advanceScout(${idx})" ${pr.depth >= 2 || pr.signed || noSlots ? "disabled" : ""}>
               ${advLabel}
             </button>
@@ -2660,6 +2865,44 @@ function renderScouting() {
       </div>
     `;
   }).join("");
+}
+
+function runScoutTryout(idx) {
+  const pr = state.prospects[idx];
+  if (!pr || pr.signed || pr.tryoutReport || state.budget < 25000) return;
+  SoundEngine.confirm();
+  state.budget -= 25000;
+  const score = pr.trueHands * 0.55 + pr.trueMacro * 0.45;
+  const k = Math.max(1, Math.round(score * 0.48 - 1));
+  const d = Math.max(1, Math.round(6 - score * 0.22));
+  const a = Math.max(3, Math.round(pr.trueMacro * 0.62));
+  const dmgShare = clamp(Math.round(15 + pr.trueHands * 1.15), 16, 36);
+  // Check color synergy with roster pockets!
+  const prCol = (CHAMP_BY_ID[pr.pockets[0]] || CHAMPIONS[0]).color;
+  const rosterCols = state.roster.map(r => (CHAMP_BY_ID[r.pockets[0]] || CHAMPIONS[0]).color);
+  const shared = rosterCols.filter(c => c === prCol).length;
+  const chem = shared >= 2 ? "🔥 Instant Core Synergy" : score >= 15.5 ? "⚡ High-Impact Carry Fit" : "⚖ Flexible Roster Fit";
+  const chemColor = shared >= 2 ? "#4ade80" : score >= 15.5 ? "#fde047" : "#7dd3fc";
+  const quotes = [
+    "Dominated early lane priority and called the 12:00 river fight cleanly.",
+    "Crisp side-step mechanics in 2v2 skirmishes; comms stayed calm while behind.",
+    "Fearless engage timing — immediately clicked with our frontline during Baron setup.",
+    "Strong wave discipline and clean recalls; rarely caught without vision."
+  ];
+  pr.tryoutReport = {
+    kda: `${k}/${d}/${a}`,
+    dmgShare,
+    chem,
+    chemColor,
+    quote: quotes[(idx + Math.round(score)) % quotes.length]
+  };
+  // Bonus: tryout tightens buyout by 5% if they impressed!
+  if (score >= 15) pr.fee = Math.max(120000, Math.round(pr.fee * 0.95));
+  if (Array.isArray(state.chronicle)) state.chronicle.unshift(`Wk ${state.week} · 🧪 Tryout Scrim: ${pr.name} went ${pr.tryoutReport.kda} (${dmgShare}% DMG, ${chem}).`);
+  saveCareer();
+  renderTopBar();
+  renderClubHQ();
+  renderScouting();
 }
 
 function advanceScout(idx) {
@@ -2959,6 +3202,79 @@ const THEME_MATCHUP_BASE = {
   White: { Red: 54.6, Blue: 47.2, Green: 45.6, White: 50.0, Black: 52.4 },
   Black: { Red: 47.8, Blue: 54.2, Green: 51.4, White: 47.6, Black: 50.0 }
 };
+
+// ==================== MULTI-COLOR COMP IDENTITY & GUILD SYNERGY SYSTEM ====================
+const COMP_MONO_ARCHETYPES = {
+  Red:   { name: "Inferno Hard-Engage", icon: "🔥", accent: "#ef4444", bonusTag: "+8% Engage Burst & Dive",    summary: "Explosive 5-man dive & early snowball; punish immobile backlines before they scale.", stats: { dmgMult: 1.07, objMult: 1.02, shieldMult: 1.00, siegeMult: 1.02 } },
+  Blue:  { name: "Glacial Zone Control", icon: "❄", accent: "#38bdf8", bonusTag: "+12% Obj & Frost Control",   summary: "Dominates river chokepoints with layered Frost Zones & fast Baron/Drake melts.",       stats: { dmgMult: 1.03, objMult: 1.12, shieldMult: 1.03, siegeMult: 1.02 } },
+  Green: { name: "Verdant Siege & Poke", icon: "🌿", accent: "#4ade80", bonusTag: "+10% Poke & Turret Siege",   summary: "Chips enemies down from range and shreds outer turrets without taking full brawls.",    stats: { dmgMult: 1.04, objMult: 1.03, shieldMult: 1.02, siegeMult: 1.11 } },
+  White: { name: "Sanctum Protect-Carry", icon: "☀", accent: "#fef08a", bonusTag: "+14% Shield & Peel Power",  summary: "Unbreakable front-to-back shields and counter-engage that shut down dives cold.",      stats: { dmgMult: 1.01, objMult: 1.02, shieldMult: 1.14, siegeMult: 1.03 } },
+  Black: { name: "Umbral Pick & Ambush", icon: "☠", accent: "#c084fc", bonusTag: "+10% Isolation & Pick Burst", summary: "Relentless jungle flanks and chain-roots that erase stragglers before 5v5s begin.",    stats: { dmgMult: 1.08, objMult: 1.04, shieldMult: 1.00, siegeMult: 1.00 } }
+};
+
+const COMP_DUAL_GUILDS = {
+  "Blue+Red":    { name: "Tempest Dive",      icon: "⚡", accent: "#60a5fa", bonusTag: "+8% CC-Chain & Obj Tempo",  summary: "Strong pairing! Red dive locks foes inside Blue Frost Zones — covers both color weaknesses!", stats: { dmgMult: 1.06, objMult: 1.08, shieldMult: 1.00, siegeMult: 1.02 } },
+  "Black+Red":   { name: "Blood Ambush",      icon: "🩸", accent: "#f43f5e", bonusTag: "+9% Gank & Takedown Burst", summary: "Hyper-lethal skirmish duo: Red dives into Black chain-roots for fast First Blood snowballs.",  stats: { dmgMult: 1.08, objMult: 1.04, shieldMult: 1.00, siegeMult: 1.02 } },
+  "Red+White":   { name: "Vanguard Ball",     icon: "🛡", accent: "#fbbf24", bonusTag: "+8% Shielded Dive Survival", summary: "White shields keep Red divers alive through turret fire and counter-engage.",                 stats: { dmgMult: 1.05, objMult: 1.02, shieldMult: 1.09, siegeMult: 1.02 } },
+  "Green+Red":   { name: "Siege Breaker",     icon: "☄", accent: "#fb923c", bonusTag: "+8% Poke-to-Dive Finisher", summary: "Green whittles enemies low, then Red dives to execute and crack the turret.",                 stats: { dmgMult: 1.05, objMult: 1.02, shieldMult: 1.00, siegeMult: 1.08 } },
+  "Blue+White":  { name: "Fortress Control",  icon: "🏰", accent: "#93c5fd", bonusTag: "+9% Peel & River Lockdown", summary: "Impenetrable defensive wall: White peel + Blue Frost Zones deny every engage attempt.",       stats: { dmgMult: 1.02, objMult: 1.07, shieldMult: 1.10, siegeMult: 1.02 } },
+  "Blue+Green":  { name: "Scaling Artillery", icon: "🌊", accent: "#2dd4bf", bonusTag: "+9% Late Scaling & Siege",  summary: "Controls river vision and pokes enemies off objectives before turrets crumble.",               stats: { dmgMult: 1.04, objMult: 1.08, shieldMult: 1.02, siegeMult: 1.08 } },
+  "Black+Blue":  { name: "Shadow Trap",       icon: "🌑", accent: "#a78bfa", bonusTag: "+8% Root & Pit Control",    summary: "Traps enemies inside Frost Zones with Black chain-roots for guaranteed river picks.",         stats: { dmgMult: 1.06, objMult: 1.08, shieldMult: 1.00, siegeMult: 1.01 } },
+  "Green+White": { name: "Immortal Siege",    icon: "✨", accent: "#86efac", bonusTag: "+9% Sustain & Safe Siege",  summary: "Anti-dive poke fortress: Green chunks towers while White denies every flank.",                 stats: { dmgMult: 1.03, objMult: 1.03, shieldMult: 1.10, siegeMult: 1.08 } },
+  "Black+Green": { name: "Poison Split",      icon: "🐍", accent: "#a3e635", bonusTag: "+8% 4-1 Split & Pick",      summary: "Stretches the map thin: Green sieges mid while Black ambushes rotating defenders.",           stats: { dmgMult: 1.06, objMult: 1.04, shieldMult: 1.00, siegeMult: 1.07 } },
+  "Black+White": { name: "Counter-Punch",     icon: "⚖", accent: "#e2e8f0", bonusTag: "+8% Bait & Shutdown Burst", summary: "Absorbs enemy engages with White shields, then counter-picks overextended carries.",          stats: { dmgMult: 1.05, objMult: 1.03, shieldMult: 1.09, siegeMult: 1.01 } }
+};
+
+function computeCompIdentity(champList) {
+  const champs = (champList || []).filter(Boolean);
+  if (!champs.length) {
+    return { kind: "open", name: "Open Draft", icon: "🧭", accent: "#94a3b8", bonusTag: "Pick 2+ heroes to unlock Comp Synergy", summary: "Stack 3+ of one color for a Mono-Court spike, pair 2 colors for a Dual Guild passive, or draft 4–5 colors for Prism Flex.", coverageTag: "", stats: { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 }, counts: {} };
+  }
+  const counts = {};
+  champs.forEach(c => { counts[c.color] = (counts[c.color] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const distinct = sorted.length;
+  const top = sorted[0], second = sorted[1];
+
+  // Calculate true blended vulnerability across all 5 enemy colors
+  const enemyRanked = getBestCounterColorsForComp(champs);
+  const hardCounters = enemyRanked.filter(x => x.avg >= 51.6);
+  const coverageTag = champs.length < 2
+    ? "Building Identity..."
+    : hardCounters.length === 0
+      ? "✓ Covers Weaknesses (Zero Hard Counters)"
+      : `⚠ Watch: ${hardCounters.slice(0, 2).map(x => `${(COLOR_THEMES[x.col]?.icon || "")}${x.col}`).join(", ")}`;
+
+  // 1. Mono-Court Mastery (3+ of one color)
+  if (top[1] >= 3) {
+    const arch = COMP_MONO_ARCHETYPES[top[0]];
+    return { kind: "mono", colors: [top[0]], ...arch, coverageTag, counts };
+  }
+  // 2. Prism Flex (4–5 distinct colors, no 3-stack and at most one pair if 4 distinct with 5 picks? Let's make 4–5 distinct with top === 1 OR 4 distinct with top === 2 still check Dual if 2+2, else Prism when 4+ distinct!)
+  if (distinct >= 4 && (!second || second[1] < 2)) {
+    return {
+      kind: "prism",
+      colors: sorted.map(x => x[0]),
+      name: "Prism Flex",
+      icon: "🌈",
+      accent: "#2ee6c4",
+      bonusTag: "+6% Adaptability · Balanced vs All",
+      summary: "4–5 distinct colors eliminate hard color weaknesses — wins through Hook Combos, lane flexes, and execution.",
+      coverageTag,
+      stats: { dmgMult: 1.04, objMult: 1.05, shieldMult: 1.04, siegeMult: 1.04 },
+      counts
+    };
+  }
+  // 3. Dual-Color Guild (2+ colors paired!)
+  if (second) {
+    const pairKey = [top[0], second[0]].sort().join("+");
+    const guild = COMP_DUAL_GUILDS[pairKey];
+    if (guild) return { kind: "dual", colors: [top[0], second[0]], ...guild, coverageTag, counts };
+  }
+  // Single color so far (1–2 picks)
+  const mono = COMP_MONO_ARCHETYPES[top[0]];
+  return { kind: "building", colors: [top[0]], name: `${top[0]} Core (${top[1]})`, icon: mono.icon, accent: mono.accent, bonusTag: `Add 1+ ${top[0]} for Mono or pair any color for a Guild!`, summary: mono.summary, coverageTag, stats: { dmgMult: 1.02, objMult: 1.02, shieldMult: 1.02, siegeMult: 1.02 }, counts };
+}
 
 function getThemeMatchupWR(colA, colB) {
   if (!colA || !colB || colA === colB) return 50.0;
@@ -5018,24 +5334,28 @@ function renderDraft() {
     `${comboBadges}` +
     `<span class="badge ${pocketMatches > 0 ? "badge-gold" : ""}">★ ${pocketMatches} Pocket</span>`;
 
-  // Blue Side Aggregated Color & Playstyle Summary right above Blue Picks!
+  // Blue Side Aggregated Color, Named Multi-Color Identity & Synergy Summary right above Blue Picks!
+  const blueChampsLive = (m.bluePicks || []).map(id => CHAMP_BY_ID[id]).filter(Boolean);
+  const blueId = computeCompIdentity(blueChampsLive);
   const blueColorEntries = Object.entries(blueProf.colors).sort((a, b) => b[1] - a[1]);
   const blueColorChips = blueColorEntries.map(([col, cnt]) => {
     const th = COLOR_THEMES[col] || COLOR_THEMES.Blue;
     return `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex};font-size:9.5px">${th.icon} ${col} (${th.shortStyle}) ×${cnt}</span>`;
   }).join(" ");
-  const blueDomLabel = blueColorEntries.length
-    ? blueColorEntries.slice(0, 2).map(([col]) => `${(COLOR_THEMES[col]?.icon || "")} ${col}`).join(" / ")
-    : "Open Draft";
   const blueThemeEl = document.getElementById("blue-theme-summary");
   if (blueThemeEl) {
+    const covCol = blueId.coverageTag.startsWith("✓") ? "#4ade80" : "#fbbf24";
     blueThemeEl.innerHTML =
-      `<div style="font-weight:800;color:#7dd3fc">OUR COMP: ${blueDomLabel}</div>` +
-      `<div style="margin:3px 0;display:flex;justify-content:flex-start;gap:4px;flex-wrap:wrap">${blueColorChips || `<span class="sub">Pick champions to build your color identity</span>`}</div>` +
-      `<div class="sub" style="font-size:10px;color:#e6dcc8">🛡${blueProf.tank}★ ⚔${blueProf.dmg}★ 🚀${blueProf.engage}★ 🌀${blueProf.disengage}★ · 🔗${blueProf.combos.length} Combo${blueProf.combos.length === 1 ? "" : "s"}</div>`;
+      `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" title="${blueId.summary}">` +
+        `<strong style="color:#7dd3fc">OUR COMP:</strong>` +
+        `<span class="badge" style="border-color:${blueId.accent};color:${blueId.accent};background:rgba(12,16,28,0.92);font-size:10px">${blueId.icon} ${blueId.name}</span>` +
+        `<span style="font-size:9.5px;color:#fde047;font-weight:700">${blueId.bonusTag}</span>` +
+      `</div>` +
+      `<div style="margin:3px 0;display:flex;justify-content:flex-start;gap:4px;flex-wrap:wrap">${blueColorChips || `<span class="sub">Pick 2+ colors to unlock a Guild Synergy or 3+ for Mono-Court</span>`}</div>` +
+      `<div class="sub" style="font-size:10px;color:#e6dcc8">🛡${blueProf.tank}★ ⚔${blueProf.dmg}★ 🚀${blueProf.engage}★ 🌀${blueProf.disengage}★ · 🔗${blueProf.combos.length} Combo${blueProf.combos.length === 1 ? "" : "s"}${blueId.coverageTag ? ` · <span style="color:${covCol}">${blueId.coverageTag}</span>` : ""}</div>`;
   }
 
-  // Red Enemy Aggregated Color Summary + TRUE Multi-Color Counter Math (only shown in L2 Assist!)
+  // Red Enemy Aggregated Color, Named Identity + TRUE Multi-Color Counter Math (only shown in L2 Assist!)
   const oppScout = m.opponent.coachPersona === "FaceUpCoach"
       ? { style: "☀ White / ❄ Blue Tendency", fav: "☀ White (Disengage) · ❄ Blue (Control)" }
     : m.opponent.coachPersona === "VacuumCounterPicker"
@@ -5043,14 +5363,12 @@ function renderDraft() {
     : m.opponent.coachPersona === "ComfortOverTheme"
       ? { style: "☠ Black / 🌿 Green Tendency", fav: "☠ Black (Pick) · 🌿 Green (Poke)" }
     : { style: "⚖ Balanced Multi-Color", fav: "Mixed Color Styles" };
+  const redId = computeCompIdentity(redChampsLive);
   const redColorEntries = Object.entries(redProf.colors).sort((a, b) => b[1] - a[1]);
   const redColorChips = redColorEntries.map(([col, cnt]) => {
     const th = COLOR_THEMES[col] || COLOR_THEMES.Red;
     return `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex};font-size:9.5px">${th.icon} ${col} (${th.shortStyle}) ×${cnt}</span>`;
   }).join(" ");
-  const redDomLabel = redColorEntries.length
-    ? redColorEntries.slice(0, 2).map(([col]) => `${(COLOR_THEMES[col]?.icon || "")} ${col}`).join(" / ")
-    : oppScout.style;
 
   // Dynamic mathematical counter calculation across ALL of Red's actual picked colors!
   let redCounterTxt = "";
@@ -5072,8 +5390,15 @@ function renderDraft() {
   }
   const redThemeEl = document.getElementById("red-theme-summary");
   if (redThemeEl) {
+    const redBadge = redChampsLive.length
+      ? `<span class="badge" style="border-color:${redId.accent};color:${redId.accent};background:rgba(12,16,28,0.92);font-size:10px" title="${redId.summary}">${redId.icon} ${redId.name}</span>`
+      : `<span class="sub">${oppScout.style}</span>`;
     redThemeEl.innerHTML =
-      `<div style="font-weight:800;color:#fda4af">ENEMY COMP: ${redDomLabel}</div>` +
+      `<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap" title="${redId.summary}">` +
+        `<strong style="color:#fda4af">ENEMY COMP:</strong>` +
+        `${redBadge}` +
+        `${redChampsLive.length ? `<span style="font-size:9.5px;color:#fde047;font-weight:700">${redId.bonusTag}</span>` : ""}` +
+      `</div>` +
       `<div style="margin:3px 0;display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap">${redColorChips || `<span class="sub">Scout: ${oppScout.fav}</span>`}</div>` +
       `<div class="sub" style="font-size:10px;color:#e6dcc8">🛡${redProf.tank}★ ⚔${redProf.dmg}★ 🚀${redProf.engage}★ 🌀${redProf.disengage}★${redCounterTxt ? ` · <span style="color:var(--acid-teal)">${redCounterTxt}</span>` : ""}</div>`;
   }
@@ -9767,10 +10092,10 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     const [rOutX, rOutY] = samplePolyline(pts, 0.66);
     const [rInX, rInY] = samplePolyline(pts, 0.81);
     turrets.push(
-      { id: `B_${laneIdx}_in`,  team: "Blue", lane: laneIdx, tier: 2, x: bInX,  y: bInY,  hp: 2150, maxHp: 2150, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
-      { id: `B_${laneIdx}_out`, team: "Blue", lane: laneIdx, tier: 1, x: bOutX, y: bOutY, hp: 1650, maxHp: 1650, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
-      { id: `R_${laneIdx}_out`, team: "Red",  lane: laneIdx, tier: 1, x: rOutX, y: rOutY, hp: 1650, maxHp: 1650, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
-      { id: `R_${laneIdx}_in`,  team: "Red",  lane: laneIdx, tier: 2, x: rInX,  y: rInY,  hp: 2150, maxHp: 2150, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 }
+      { id: `B_${laneIdx}_in`,  team: "Blue", lane: laneIdx, tier: 2, plates: 0, x: bInX,  y: bInY,  hp: 2150, maxHp: 2150, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
+      { id: `B_${laneIdx}_out`, team: "Blue", lane: laneIdx, tier: 1, plates: 3, x: bOutX, y: bOutY, hp: 1650, maxHp: 1650, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
+      { id: `R_${laneIdx}_out`, team: "Red",  lane: laneIdx, tier: 1, plates: 3, x: rOutX, y: rOutY, hp: 1650, maxHp: 1650, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 },
+      { id: `R_${laneIdx}_in`,  team: "Red",  lane: laneIdx, tier: 2, plates: 0, x: rInX,  y: rInY,  hp: 2150, maxHp: 2150, atkCd: 0, targetPos: null, aggroHeroId: null, aggroShots: 0 }
     );
   });
 
@@ -9801,7 +10126,7 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     return {
       id: `${team[0]}_${idx}`,
       team, idx, role: ROLE_SHORT_MAP[SLOTS[idx]],
-      lane: laneMap[idx],
+      lane: laneMap[idx], isMelee: !!pb.isMelee,
       champ: c, playerName: plName,
       hands, macro, composure, nerves, isPocket,
       spike, itemClass, itemsBought: 0, itemHpBonus: 0, itemDmgBonus: 0,
@@ -9814,7 +10139,7 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       streak: 0, multiKill: 0, multiKillTimer: 0,
       range: themeRange, speed: themeSpd,
       atkCd: 0, sigCd: 2.0, wardCd: 12 + idx * 4,
-      stunTimer: 0, rootTimer: 0, slowTimer: 0,
+      stunTimer: 0, rootTimer: 0, slowTimer: 0, homeguard: 4.5,
       buffRed: 0, buffBlue: 0,
       dash: null, trail: [],
       respawn: 0, recalling: false, recallChannel: 0, disengaging: false,
@@ -9827,9 +10152,12 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     ...redIds.map((id, i) => makeHero("Red", i, id))
   ];
   const camps = MOBA_CAMPS_INIT.map((cp, ci) => ({ ...cp, buffKind: ci % 2 === 0 ? "Blue" : "Red", hp: 520, maxHp: 520, alive: true, respawn: 0 }));
+  const blueIdentity = computeCompIdentity(blueIds.map(id => CHAMP_BY_ID[id]).filter(Boolean));
+  const redIdentity  = computeCompIdentity(redIds.map(id => CHAMP_BY_ID[id]).filter(Boolean));
 
   mobaState = {
     isCircuitMatch,
+    blueIdentity, redIdentity,
     matchSec: 0,
     animTime: 0,
     timeScale: 1.5,
@@ -10258,16 +10586,21 @@ function getMobaTargetPoint(st, h) {
   if (enemyTurrets.length) {
     const t = enemyTurrets[0];
     const allyMins = st.minions.filter(m => m.team === h.team && m.lane === laneIdx && m.hp > 0);
+    // Clean 2v2 Bot Duo & Multi-Ally Formation Spacing (Support zones slightly ahead/river-side, ADC kites safely behind!)
+    const rolePad = h.idx === 4 ? -0.014 : h.idx === 3 ? 0.018 : (h.isMelee ? -0.010 : 0.010);
+    const latOffset = h.idx === 4 ? -15 : h.idx === 3 ? 13 : ((h.idx % 2 === 0 ? -1 : 1) * 7);
     if (allyMins.length) {
       const lead = allyMins.reduce((best, m) => (h.team === "Blue" ? m.frac > best.frac : m.frac < best.frac) ? m : best, allyMins[0]);
-      const safePad = macro === "ScaleLate" ? 0.062 : (h.champ.color === "Green" ? 0.058 : 0.032);
+      const safePad = Math.max(0.015, (macro === "ScaleLate" ? 0.060 : (h.champ.color === "Green" ? 0.056 : 0.032)) + rolePad);
       const holdFrac = clamp(lead.frac + (h.team === "Blue" ? -safePad : safePad), 0.12, 0.88);
       const [lx, ly] = samplePolyline(MOBA_LANES[laneIdx], holdFrac);
-      return { x: lx, y: ly, mode: "lane" };
+      const [nx2, ny2] = samplePolyline(MOBA_LANES[laneIdx], clamp(holdFrac + 0.02, 0.05, 0.95));
+      const ang = Math.atan2(ny2 - ly, nx2 - lx) + Math.PI / 2;
+      return { x: clamp(lx + Math.cos(ang) * latOffset, 30, 930), y: clamp(ly + Math.sin(ang) * latOffset, 24, 516), mode: "lane" };
     }
     const waitFrac = h.team === "Blue" ? (t.tier === 1 ? 0.48 : 0.62) : (t.tier === 1 ? 0.52 : 0.38);
-    const [wx, wy] = samplePolyline(MOBA_LANES[laneIdx], waitFrac);
-    return { x: wx, y: wy, mode: "lane" };
+    const [wx, wy] = samplePolyline(MOBA_LANES[laneIdx], clamp(waitFrac + (h.team === "Blue" ? -rolePad : rolePad), 0.14, 0.86));
+    return { x: clamp(wx + latOffset * 0.6, 30, 930), y: clamp(wy + latOffset * 0.6, 24, 516), mode: "lane" };
   }
   const nx = st.nexuses[enemyTeam];
   return { x: nx.x, y: nx.y, mode: "nexus" };
@@ -10551,7 +10884,7 @@ function stepMoba(dt) {
       h.respawn -= dt;
       if (h.respawn <= 0) {
         h.respawn = 0; h.hp = h.maxHp; h.shield = 0; h.recalling = false; h.recallChannel = 0; h.disengaging = false;
-        h.stunTimer = 0; h.rootTimer = 0; h.slowTimer = 0; h.dash = null;
+        h.stunTimer = 0; h.rootTimer = 0; h.slowTimer = 0; h.dash = null; h.homeguard = 4.5;
         const b = MOBA_BASES[h.team];
         h.x = b.x + (h.team === "Blue" ? 20 : -20);
         h.y = b.y + (h.team === "Blue" ? -20 : 20);
@@ -10559,6 +10892,7 @@ function stepMoba(dt) {
       }
       return;
     }
+    if (h.homeguard > 0) h.homeguard = Math.max(0, h.homeguard - dt);
 
     // Active Dash Kinematics (Smooth Leap/Dash animation with Afterimage Trail!)
     if (h.dash) {
@@ -10568,8 +10902,8 @@ function stepMoba(dt) {
       h.x = h.dash.sx + (h.dash.tx - h.dash.sx) * p;
       h.y = h.dash.sy + (h.dash.ty - h.dash.sy) * p;
       if (p >= 1) {
-        spawnMobaSparks(st, h.x, h.y, (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Red).hex, 10, 62);
-        st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 34, color: (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Red).hex, life: 0.35 });
+        spawnMobaSparks(st, h.x, h.y, (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Red).hex, 7, 58);
+        st.vfx.push({ kind: "slash", x: h.x, y: h.y, ang: Math.atan2(h.dash.ty - h.dash.sy, h.dash.tx - h.dash.sx), r: 28, color: (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Red).hex, life: 0.34, maxLife: 0.34 });
         h.dash = null;
       }
       return;
@@ -10596,7 +10930,7 @@ function stepMoba(dt) {
       h.recallChannel = 0;
       h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.58 * dt);
       checkAutoBuyMobaItems(st, h);
-      if (h.hp >= h.maxHp * 0.94) { h.recalling = false; h.disengaging = false; }
+      if (h.hp >= h.maxHp * 0.94) { h.recalling = false; h.disengaging = false; h.homeguard = Math.max(h.homeguard, 4.0); }
     } else if (h.hp < h.maxHp * 0.18 && localEnemies === 0) {
       h.recalling = true; h.disengaging = true;
     } else if (!h.recalling && localEnemies === 0 && !st.boss && !st.majorFight && h.stunTimer <= 0) {
@@ -10730,6 +11064,12 @@ function stepMoba(dt) {
         }
         const whitePeeler = st.heroes.find(a => a.team === tgt.team && a.respawn <= 0 && a.champ.color === "White" && Math.hypot(a.x - tgt.x, a.y - tgt.y) < 110);
         if (whitePeeler) dmg *= 0.87;
+        const myIdStats = (h.team === "Blue" ? st.blueIdentity?.stats : st.redIdentity?.stats) || { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 };
+        dmg *= myIdStats.dmgMult;
+        if (tgt.recallChannel > 0) {
+          tgt.recallChannel = 0; tgt.recalling = false;
+          st.floats.push({ x: tgt.x, y: tgt.y - 18, text: "⚠ RECALL INTERRUPTED!", color: "#f97316", life: 0.9 });
+        }
         const hitUnderTurret = findCoveringEnemyTurret(st, h.team, h.x, h.y);
         if (hitUnderTurret && hitUnderTurret.aggroHeroId !== h.id) {
           hitUnderTurret.aggroHeroId = h.id; hitUnderTurret.aggroShots = 0;
@@ -10737,12 +11077,16 @@ function stepMoba(dt) {
         }
         tgt.lastHitBy = h; tgt.lastHitAt = st.matchSec; tgt.hitFlash = 0.2;
       } else if (targetKind === "turret" || targetKind === "nexus") {
+        const myIdStats = (h.team === "Blue" ? st.blueIdentity?.stats : st.redIdentity?.stats) || { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 };
         const grubBonus = 1 + (h.team === "Blue" ? st.blueGrubs : st.redGrubs) * 0.15;
         const greenSiege = h.champ.color === "Green" ? 1.16 : 1.0;
         const lateSiege = (teamBuff === "SovereignBaron" ? 1.45 : teamBuff === "KilnElder" ? 1.38 : 1.0) * (st.matchSec > 720 ? 1.35 : 1.0);
-        dmg *= grubBonus * greenSiege * lateSiege;
+        const plateArmor = (targetKind === "turret" && tgt.tier === 1 && tgt.plates > 0 && st.matchSec < 480) ? 0.86 : 1.0;
+        dmg *= grubBonus * greenSiege * lateSiege * myIdStats.siegeMult * plateArmor;
       } else if (targetKind === "boss" || targetKind === "minion" || targetKind === "herald") {
+        const myIdStats = (h.team === "Blue" ? st.blueIdentity?.stats : st.redIdentity?.stats) || { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 };
         if (h.champ.color === "Blue") dmg *= 1.18;
+        if (targetKind === "boss" || targetKind === "herald") dmg *= myIdStats.objMult;
       }
       // Absorb through Shield first!
       if (tgt.shield > 0) {
@@ -10752,19 +11096,33 @@ function stepMoba(dt) {
       } else {
         tgt.hp -= dmg;
       }
+      // Outer Turret 3-Plate Gold Payouts before 09:00!
+      if (targetKind === "turret" && tgt.tier === 1 && tgt.plates > 0 && st.matchSec < 540) {
+        const thresh = tgt.plates === 3 ? 0.67 : tgt.plates === 2 ? 0.34 : 0.01;
+        if (tgt.hp / tgt.maxHp <= thresh) {
+          tgt.plates--;
+          const nearAttackers = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && Math.hypot(a.x - tgt.x, a.y - tgt.y) < 165);
+          const share = Math.round(160 / Math.max(1, nearAttackers.length));
+          nearAttackers.forEach(a => { a.gold += share; });
+          spawnMobaSparks(st, tgt.x, tgt.y, "#facc15", 8, 52);
+          st.floats.push({ x: tgt.x, y: tgt.y - 20, text: "🏛 PLATE +160g", color: "#fde047", life: 1.05 });
+        }
+      }
       h.dmgDealt += dmg;
-      if (isBig && targetKind === "hero" && dmg >= 115) {
-        st.floats.push({ x: tgt.x + (Math.random() - 0.5) * 14, y: tgt.y - 16, text: `${Math.round(dmg)}!`, color: "#fef08a", life: 0.72 });
+      if (isBig && targetKind === "hero" && dmg >= 120) {
+        st.floats.push({ x: tgt.x + (Math.random() - 0.5) * 14, y: tgt.y - 16, text: `${Math.round(dmg)}!`, color: "#fef08a", life: 0.68 });
       }
       if (targetKind === "hero" && teamBuff === "KilnElder" && tgt.hp > 0 && (tgt.hp / tgt.maxHp) < 0.18) {
         tgt.hp = 0;
-        spawnMobaSparks(st, tgt.x, tgt.y, "#f43f5e", 14, 75);
-        st.floats.push({ x: tgt.x, y: tgt.y - 20, text: "🔥 ELDER EXECUTE!", color: "#f43f5e", life: 1.3 });
+        spawnMobaSparks(st, tgt.x, tgt.y, "#f43f5e", 12, 72);
+        st.floats.push({ x: tgt.x, y: tgt.y - 20, text: "🔥 ELDER EXECUTE!", color: "#f43f5e", life: 1.25 });
       }
     };
 
     const colHex = (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Blue).hex;
-    const effSpd = h.speed * (h.slowTimer > 0 ? 0.62 : 1.0) * (engageSurge ? 1.18 : 1.0) * (h.disengaging ? 1.06 : 1.0);
+    const myIdShield = ((h.team === "Blue" ? st.blueIdentity?.stats?.shieldMult : st.redIdentity?.stats?.shieldMult) || 1.0);
+    const pushVfx = (obj) => { if (st.vfx.length < 26) st.vfx.push(obj); };
+    const effSpd = h.speed * (h.slowTimer > 0 ? 0.62 : 1.0) * (engageSurge ? 1.18 : 1.0) * (h.disengaging ? 1.06 : 1.0) * (h.homeguard > 0 ? 1.34 : 1.0);
     if (target) {
       const distT = Math.hypot(target.x - h.x, target.y - h.y);
       if (distT > h.range) {
@@ -10779,12 +11137,13 @@ function stepMoba(dt) {
         }
       } else {
         h.vx *= 0.6; h.vy *= 0.6;
+        const aimAng = Math.atan2(target.y - h.y, target.x - h.x);
         // 1. OVERDRIVE ULTIMATE (100% Charge!)
         if (h.charge >= 100 && (targetKind === "hero" || targetKind === "boss")) {
-          h.charge = 0; h.castFlash = 0.5;
+          h.charge = 0; h.castFlash = 0.48;
           const odDmg = ((h.champ.odDmg || 170) * 1.38) * totalPower;
           applyHeroHit(target, odDmg, true);
-          spawnMobaSparks(st, target.x, target.y, "#fde047", 12, 70);
+          spawnMobaSparks(st, target.x, target.y, "#fde047", 9, 68);
           st.heroes.forEach(oe => {
             if (oe.team === enemyTeam && oe.respawn <= 0 && oe !== target && Math.hypot(oe.x - target.x, oe.y - target.y) < 70) {
               oe.hp -= odDmg * 0.58; h.dmgDealt += odDmg * 0.58; oe.hitFlash = 0.22;
@@ -10794,61 +11153,73 @@ function stepMoba(dt) {
           if ((h.champ.sigHeal || 0) > 0 || (h.champ.sigShield || 0) > 0 || h.champ.hasAura || h.champ.color === "White") {
             st.heroes.forEach(al => {
               if (al.team === h.team && al.respawn <= 0 && Math.hypot(al.x - h.x, al.y - h.y) < 125) {
-                const heal = 160 * itemScale;
+                const heal = 160 * itemScale * myIdShield;
+                const sh = 150 * itemScale * myIdShield;
                 al.hp = Math.min(al.maxHp, al.hp + heal);
-                al.shield = Math.max(al.shield, 150 * itemScale); al.shieldTimer = 3.2;
-                h.healShield += heal + 150 * itemScale;
+                al.shield = Math.max(al.shield, sh); al.shieldTimer = 3.2;
+                h.healShield += heal + sh;
               }
             });
           }
-          st.vfx.push({ kind: "ring", x: target.x, y: target.y, r: 54, color: "#fde047", life: 0.52 });
-          st.floats.push({ x: h.x, y: h.y - 18, text: `★ ${h.champ.odName || "ULT"}`, color: "#fde047", life: 1.15 });
+          pushVfx({ kind: "ult_crest", x: h.x, y: h.y, r: 30, color: "#fde047", life: 0.44, maxLife: 0.44 });
+          pushVfx({ kind: "ring", x: target.x, y: target.y, r: 48, color: "#fde047", life: 0.44, maxLife: 0.44 });
+          st.floats.push({ x: h.x, y: h.y - 18, text: `★ ${h.champ.odName || "ULT"}`, color: "#fde047", life: 1.05 });
         }
-        // 2. COLOR-IDENTITY ACTIVE SPELL (Real League CC / Dash / Root / Zone / Shield!)
+        // 2. COLOR-IDENTITY ACTIVE SPELL (Crisp Signature Silhouettes — Zero Clutter!)
         else if (h.sigCd <= 0 && targetKind !== "minion") {
           h.sigCd = 3.8; h.castFlash = 0.34;
           const sigDmg = ((h.champ.sigDmg || 105) * 1.08) * totalPower;
           if (h.champ.color === "Red" && targetKind === "hero" && distT > 26 && h.rootTimer <= 0) {
-            // 🔥 RED ENGAGE: Dash-Slam onto enemy + 0.85s STUN!
+            // 🔥 RED ENGAGE: Dash-Slam onto enemy + 0.85s STUN + Flame-Blade Arc!
             h.dash = { sx: h.x, sy: h.y, tx: target.x - (target.x - h.x) * 0.18, ty: target.y - (target.y - h.y) * 0.18, t: 0, dur: 0.18 };
             target.stunTimer = Math.max(target.stunTimer, 0.85);
-            st.floats.push({ x: target.x, y: target.y - 18, text: "💫 STUNNED!", color: "#f97316", life: 0.85 });
+            st.floats.push({ x: target.x, y: target.y - 18, text: "💫 STUNNED!", color: "#f97316", life: 0.8 });
+          } else if (h.champ.color === "Red") {
+            pushVfx({ kind: "slash", x: target.x, y: target.y, ang: aimAng, r: 28, color: "#ef4444", life: 0.32, maxLife: 0.32 });
           } else if (h.champ.color === "Black" && targetKind === "hero") {
-            // ☠ BLACK PICK: Chain-Root Tether (1.15s ROOT)!
+            // ☠ BLACK PICK: Barbed Void Chain-Root Tether (1.15s ROOT)!
             target.rootTimer = Math.max(target.rootTimer, 1.15);
             st.tethers.push({ x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: "#c084fc", life: 0.85 });
-            st.floats.push({ x: target.x, y: target.y - 18, text: "⛓ ROOTED!", color: "#d8b4fe", life: 0.85 });
+            st.floats.push({ x: target.x, y: target.y - 18, text: "⛓ ROOTED!", color: "#d8b4fe", life: 0.8 });
           } else if (h.champ.color === "Blue") {
-            // ❄ BLUE CONTROL: Persistent Swirling Frost/Arcane Zone (3.2s AoE Slow + Burn)!
-            st.zones.push({ team: h.team, owner: h, x: target.x, y: target.y, r: 44, dmg: 26 * totalPower, color: "#38bdf8", life: 3.2, tickCd: 0.25 });
+            // ❄ BLUE CONTROL: Low-Clutter Crystalline Hex-Rune Frost Zone (3.2s AoE Slow + Burn)!
+            if (st.zones.length < 5) st.zones.push({ team: h.team, owner: h, x: target.x, y: target.y, r: 44, dmg: 26 * totalPower, color: "#38bdf8", life: 3.2, tickCd: 0.25 });
           } else if (h.champ.color === "White") {
-            // ☀ WHITE DISENGAGE: Sanctum Aegis Shield Bubble + Knockback Peel!
+            // ☀ WHITE DISENGAGE: Sanctum Aegis Hex-Barrier + Knockback Peel!
             st.heroes.filter(al => al.team === h.team && al.respawn <= 0 && Math.hypot(al.x - h.x, al.y - h.y) < 115).forEach(al => {
-              const sh = 140 * itemScale;
+              const sh = 140 * itemScale * myIdShield;
               al.shield = Math.max(al.shield, sh); al.shieldTimer = 2.8;
-              al.hp = Math.min(al.maxHp, al.hp + 55 * itemScale);
-              h.healShield += sh + 55 * itemScale;
+              al.hp = Math.min(al.maxHp, al.hp + 55 * itemScale * myIdShield);
+              h.healShield += sh + 55 * itemScale * myIdShield;
             });
             if (targetKind === "hero" && distT < 60) {
               const kx = (target.x - h.x) / Math.max(1, distT), ky = (target.y - h.y) / Math.max(1, distT);
               target.x = clamp(target.x + kx * 26, 30, 930); target.y = clamp(target.y + ky * 26, 26, 514);
               target.slowTimer = Math.max(target.slowTimer, 1.0);
             }
-            st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 46, color: "#fef08a", life: 0.42 });
+            pushVfx({ kind: "aegis_pulse", x: h.x, y: h.y, r: 44, color: "#fef08a", life: 0.40, maxLife: 0.40 });
+          } else if (h.champ.color === "Green") {
+            // 🌿 GREEN POKE: Tapered Luminous Emerald Artillery Comet!
+            pushVfx({ kind: "comet", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: "#4ade80", life: 0.30, maxLife: 0.30 });
           }
           applyHeroHit(target, sigDmg, true);
           h.charge = Math.min(100, h.charge + (h.isPocket ? 24 : 20));
-          spawnMobaSparks(st, target.x, target.y, colHex, 7, 50);
-          st.vfx.push({ kind: "ring", x: target.x, y: target.y, r: 26, color: colHex, life: 0.32 });
-          st.vfx.push({ kind: "bolt", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: colHex, width: 3.4, life: 0.24 });
+          if (st.sparks.length < 44) spawnMobaSparks(st, target.x, target.y, colHex, 5, 48);
+          if (h.champ.color !== "Green" && h.champ.color !== "Red" && h.champ.color !== "White") {
+            pushVfx({ kind: "bolt", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: colHex, width: 3.0, life: 0.22, maxLife: 0.22 });
+          }
         }
-        // 3. BASIC ATTACK
+        // 3. BASIC ATTACK (Crisp Melee Blade Arc vs Sleek Tapered Ranged Bolt!)
         else if (h.atkCd <= 0) {
           h.atkCd = 0.86;
           const aaDmg = (52 + h.lvl * 4.8) * totalPower;
           applyHeroHit(target, aaDmg, false);
           h.charge = Math.min(100, h.charge + (h.isPocket ? 12 : 10));
-          st.vfx.push({ kind: "shot", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: h.team === "Blue" ? "#bae6fd" : "#fecaca", width: 1.8, life: 0.15 });
+          if (h.isMelee) {
+            pushVfx({ kind: "melee_arc", x: h.x + Math.cos(aimAng) * 10, y: h.y + Math.sin(aimAng) * 10, ang: aimAng, r: 17, color: h.team === "Blue" ? "#7dd3fc" : "#fca5a5", life: 0.16, maxLife: 0.16 });
+          } else {
+            pushVfx({ kind: "shot", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: h.team === "Blue" ? "#bae6fd" : "#fecaca", width: 1.7, life: 0.14, maxLife: 0.14 });
+          }
         }
 
         // Kill / Objective Rewards!
@@ -10856,6 +11227,9 @@ function stepMoba(dt) {
           if (targetKind === "minion") {
             const gVal = target.isSuper ? 55 : target.isCannon ? 48 : 25;
             h.cs += 1; h.gold += gVal; h.xp += target.isCannon ? 24 : 15;
+            if (st.floats.length < 14 && (target.isCannon || target.isSuper || h.cs % 2 === 0)) {
+              st.floats.push({ x: target.x, y: target.y - 8, text: `+${gVal}g`, color: target.isCannon ? "#fde047" : "#fef08a", life: 0.46, small: true });
+            }
           } else if (targetKind === "camp") {
             target.alive = false; target.respawn = 52;
             h.cs += 4; h.gold += 125; h.xp += 48;
@@ -11133,9 +11507,10 @@ function syncMobaHud() {
     }).join("");
   }
 
-  // Comp Identity & Gold-Diff Sparkline
+  // Comp Identity, Named Guild Synergy & Gold-Diff Sparkline
   const summarizeSide = (team) => {
     const list = st.heroes.filter(h => h.team === team);
+    const idObj = team === "Blue" ? st.blueIdentity : st.redIdentity;
     const colCnt = {};
     let early = 0, mid = 0, late = 0;
     list.forEach(h => {
@@ -11144,13 +11519,14 @@ function syncMobaHud() {
     });
     const chips = Object.entries(colCnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([col, cnt]) => {
       const th = COLOR_THEMES[col] || COLOR_THEMES.Blue;
-      return `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex};font-size:9px">${th.icon}${col}×${cnt}</span>`;
+      return `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex};font-size:8.5px;padding:1px 4px">${th.icon}${col}×${cnt}</span>`;
     }).join(" ");
+    const idBadge = idObj ? `<span class="badge" style="font-size:8.5px;border-color:${idObj.accent};color:${idObj.accent};background:rgba(12,16,28,0.92)" title="${idObj.name} (${idObj.bonusTag}): ${idObj.summary}">${idObj.icon} ${idObj.name}</span>` : "";
     const peak = late >= early && late >= mid ? "👑Late" : early > late ? "⚡Early" : "⚖Mid";
     const drk = team === "Blue" ? st.blueDrakes : st.redDrakes;
     const grb = team === "Blue" ? st.blueGrubs : st.redGrubs;
     const objStack = `${grb ? `🪲×${grb} ` : ""}${drk ? (drk >= 2 ? `☀SOUL ` : `🐉×${drk} `) : ""}${(team === "Blue" ? st.blueBuff : st.redBuff) ? `👑` : ""}`;
-    return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;${team === "Red" ? "justify-content:flex-end" : ""}"><strong style="color:${team === "Blue" ? "#7dd3fc" : "#fda4af"}">${team.toUpperCase()}</strong> ${chips} <span class="badge" style="font-size:8.5px">${peak}</span> ${objStack ? `<span style="color:#fde047;font-weight:800">${objStack}</span>` : ""}</div>`;
+    return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;${team === "Red" ? "justify-content:flex-end" : ""}"><strong style="color:${team === "Blue" ? "#7dd3fc" : "#fda4af"}">${team.toUpperCase()}</strong> ${idBadge} ${chips} <span class="badge" style="font-size:8.5px">${peak}</span> ${objStack ? `<span style="color:#fde047;font-weight:800">${objStack}</span>` : ""}</div>`;
   };
   if (el("moba-comp-blue")) el("moba-comp-blue").innerHTML = summarizeSide("Blue");
   if (el("moba-comp-red"))  el("moba-comp-red").innerHTML  = summarizeSide("Red");
@@ -11249,17 +11625,27 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 2c. Persistent Ground Spell Zones (Swirling Frost/Arcane Runes!)
+  // 2c. Persistent Ground Spell Zones (Crisp Low-Clutter Crystalline Hex-Rune Frost Zones!)
   st.zones.forEach(z => {
     ctx.save();
-    ctx.globalAlpha = clamp(z.life * 0.7, 0.15, 0.85);
+    ctx.globalAlpha = clamp(z.life * 0.65, 0.14, 0.78);
     const grad = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r);
-    grad.addColorStop(0, "rgba(56,189,248,0.42)");
-    grad.addColorStop(1, "rgba(56,189,248,0.03)");
+    grad.addColorStop(0, "rgba(56,189,248,0.16)");
+    grad.addColorStop(0.75, "rgba(56,189,248,0.08)");
+    grad.addColorStop(1, "rgba(125,211,252,0.22)");
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = z.color; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
-    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, tNow * 1.6, tNow * 1.6 + Math.PI * 2); ctx.stroke();
+    // Crisp rotating crystalline hexagon inside the outer frost ring (zero opacity mud!)
+    ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = tNow * 0.9 + (Math.PI / 3) * k;
+      const hx = z.x + Math.cos(a) * (z.r * 0.86), hy = z.y + Math.sin(a) * (z.r * 0.86);
+      if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = "rgba(186,230,253,0.62)"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 6]);
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, -tNow * 1.1, -tNow * 1.1 + Math.PI * 2); ctx.stroke();
     ctx.restore();
   });
 
@@ -11374,6 +11760,12 @@ function renderMobaCanvas() {
     ctx.beginPath(); ctx.arc(t.x, t.y, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#090b10"; ctx.fillRect(t.x - 17, t.y - 18, 34, 4.5);
     ctx.fillStyle = col; ctx.fillRect(t.x - 16, t.y - 17, 32 * pct, 2.5);
+    // 3-Plate Gold Dividers on Outer Turrets before 09:00!
+    if (t.tier === 1 && t.plates > 0 && st.matchSec < 540) {
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(t.x - 5.5, t.y - 18, 1.3, 4.5);
+      ctx.fillRect(t.x + 5.0, t.y - 18, 1.3, 4.5);
+    }
     ctx.restore();
   });
 
@@ -11403,32 +11795,98 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 8. Chain-Root Tethers, Glowing Tapered Bolts, Ripples & Particle Sparks!
+  // 8. Barbed Void Chain-Root Tethers & Crisp Zero-Clutter Ability Silhouettes!
   st.tethers.forEach(te => {
     ctx.save();
-    ctx.globalAlpha = clamp(te.life * 1.4, 0, 1);
-    ctx.strokeStyle = te.color; ctx.lineWidth = 2.6; ctx.setLineDash([5, 4]);
+    ctx.globalAlpha = clamp(te.life * 1.35, 0, 0.95);
+    // Outer violet glow + taut inner barbed chain + snare diamond at victim!
+    ctx.strokeStyle = "rgba(192,132,252,0.35)"; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(te.x1, te.y1); ctx.lineTo(te.x2, te.y2); ctx.stroke();
+    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(te.x1, te.y1); ctx.lineTo(te.x2, te.y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(te.x2, te.y2); ctx.rotate(tNow * 3.2);
+    ctx.strokeStyle = te.color; ctx.lineWidth = 2;
+    ctx.strokeRect(-11, -11, 22, 22);
     ctx.restore();
   });
   st.vfx.forEach(v => {
     ctx.save();
-    ctx.globalAlpha = clamp(v.life * 2.5, 0, 1);
-    if (v.kind === "bolt") {
-      ctx.strokeStyle = v.color; ctx.lineWidth = (v.width || 3) + 3; ctx.globalAlpha *= 0.35;
+    const prog = v.maxLife ? clamp(1 - (v.life / v.maxLife), 0, 1) : clamp(1 - v.life, 0, 1);
+    const alpha = clamp(v.life * 2.8, 0, 0.95);
+    ctx.globalAlpha = alpha;
+    if (v.kind === "slash") {
+      // 🔥 RED ENGAGE: Directional Flame-Blade Crescent Sweep with bright specular edge!
+      const sweep = (v.r || 28) * (0.78 + prog * 0.35);
+      ctx.translate(v.x, v.y); ctx.rotate(v.ang || 0);
+      ctx.strokeStyle = v.color; ctx.lineWidth = 7 * (1 - prog * 0.55); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0, 0, sweep, -0.95, 0.95); ctx.stroke();
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.2 * (1 - prog * 0.5);
+      ctx.beginPath(); ctx.arc(0, 0, sweep, -0.78, 0.78); ctx.stroke();
+    } else if (v.kind === "aegis_pulse") {
+      // ☀ WHITE DISENGAGE: Translucent Golden Hexagonal Sanctum Barrier Wave!
+      const rad = (v.r || 44) * (0.45 + prog * 0.75);
+      ctx.fillStyle = "rgba(254, 240, 138, 0.12)";
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.2 * (1 - prog * 0.4);
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI / 3) * k + prog * 0.5;
+        const hx = v.x + Math.cos(a) * rad, hy = v.y + Math.sin(a) * rad;
+        if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (v.kind === "comet") {
+      // 🌿 GREEN POKE: Luminous Tapered Emerald Artillery Comet with bright diamond tip!
+      const gx = v.x1 + (v.x2 - v.x1) * clamp(prog * 1.45, 0, 1);
+      const gy = v.y1 + (v.y2 - v.y1) * clamp(prog * 1.45, 0, 1);
+      const tx = v.x1 + (v.x2 - v.x1) * clamp(prog * 1.45 - 0.52, 0, 1);
+      const ty = v.y1 + (v.y2 - v.y1) * clamp(prog * 1.45 - 0.52, 0, 1);
+      const gr = ctx.createLinearGradient(tx, ty, gx, gy);
+      gr.addColorStop(0, "rgba(74, 222, 128, 0)");
+      gr.addColorStop(0.7, "rgba(74, 222, 128, 0.85)");
+      gr.addColorStop(1, "#ecfdf5");
+      ctx.strokeStyle = gr; ctx.lineWidth = 4.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.fillStyle = "#ecfdf5";
+      ctx.beginPath(); ctx.arc(gx, gy, 3.2, 0, Math.PI * 2); ctx.fill();
+    } else if (v.kind === "ult_crest") {
+      // ★ OVERDRIVE ULTIMATE: Crisp Rotating 6-Point Golden Crest beneath caster!
+      const rad = (v.r || 30) * (0.7 + prog * 0.6);
+      ctx.translate(v.x, v.y); ctx.rotate(prog * 1.8);
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+      for (let tri = 0; tri < 2; tri++) {
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const a = (Math.PI * 2 / 3) * k + (tri ? Math.PI / 3 : 0);
+          const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+    } else if (v.kind === "melee_arc") {
+      // Crisp tiny directional melee weapon swing (zero noise!)
+      ctx.translate(v.x, v.y); ctx.rotate(v.ang || 0);
+      ctx.strokeStyle = v.color; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0, 0, v.r || 17, -0.7, 0.7); ctx.stroke();
+    } else if (v.kind === "bolt") {
+      ctx.strokeStyle = v.color; ctx.lineWidth = (v.width || 3) + 2.5; ctx.globalAlpha = alpha * 0.34; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(v.x1, v.y1); ctx.lineTo(v.x2, v.y2); ctx.stroke();
-      ctx.globalAlpha = clamp(v.life * 3.0, 0, 1);
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(v.x1, v.y1); ctx.lineTo(v.x2, v.y2); ctx.stroke();
     } else if (v.kind === "shot") {
-      ctx.strokeStyle = v.color; ctx.lineWidth = v.width || 1.6;
-      ctx.beginPath(); ctx.moveTo(v.x1, v.y1); ctx.lineTo(v.x2, v.y2); ctx.stroke();
+      const sx = v.x1 + (v.x2 - v.x1) * clamp(prog * 1.2, 0, 1);
+      const sy = v.y1 + (v.y2 - v.y1) * clamp(prog * 1.2, 0, 1);
+      const bx = v.x1 + (v.x2 - v.x1) * clamp(prog * 1.2 - 0.45, 0, 1);
+      const by = v.y1 + (v.y2 - v.y1) * clamp(prog * 1.2 - 0.45, 0, 1);
+      ctx.strokeStyle = v.color; ctx.lineWidth = v.width || 1.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(sx, sy); ctx.stroke();
     } else if (v.kind === "ring" || v.kind === "ripple") {
-      ctx.strokeStyle = v.color; ctx.lineWidth = v.kind === "ripple" ? 1.4 : 2.6;
-      ctx.beginPath(); ctx.arc(v.x, v.y, v.r * (1.2 - v.life), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = v.color; ctx.lineWidth = v.kind === "ripple" ? 1.3 : 2.2;
+      ctx.beginPath(); ctx.arc(v.x, v.y, v.r * (0.45 + prog * 0.75), 0, Math.PI * 2); ctx.stroke();
     } else if (v.kind === "ping") {
-      ctx.strokeStyle = v.color; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(v.x, v.y, 38 * (1.4 - v.life), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = v.color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(v.x, v.y, 36 * (0.4 + prog * 0.8), 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   });
@@ -11440,7 +11898,7 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 9. 10 Champions with Dash Trails, Shield Bubbles, Buff Orbs, Recall Progress Arc, CC Rings & Portrait Tokens
+  // 9. 10 Champions with Dash Trails, Homeguard Slipstream, Shield Bubbles, Buff Orbs, Recall Progress Arc & CC Rings
   st.heroes.forEach(h => {
     if (h.respawn > 0) return;
     const teamCol = h.team === "Blue" ? "#38bdf8" : "#f87171";
@@ -11459,14 +11917,23 @@ function renderMobaCanvas() {
     });
 
     ctx.save();
+    // Homeguard Fountain Sprint Slipstream Wisps
+    if (h.homeguard > 0 && Math.hypot(h.vx, h.vy) > 15) {
+      const va = Math.atan2(h.vy, h.vx);
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.55)"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(h.x - Math.cos(va) * 14, h.y - Math.sin(va) * 14);
+      ctx.lineTo(h.x - Math.cos(va) * 28, h.y - Math.sin(va) * 28);
+      ctx.stroke();
+    }
     // Subtle Ground Shadow
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.beginPath(); ctx.ellipse(h.x, h.y + r - 1, r * 0.9, 5, 0, 0, Math.PI * 2); ctx.fill();
 
     // Active Shield Dome (White Disengage / Ults!)
     if (h.shield > 0) {
-      ctx.fillStyle = "rgba(254, 240, 138, 0.16)";
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
+      ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.7;
       ctx.beginPath(); ctx.arc(h.x, h.y, r + 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     // Engage Surge Aura!
@@ -11488,8 +11955,8 @@ function renderMobaCanvas() {
       ctx.setLineDash([]);
     }
     if (h.castFlash > 0) {
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(h.x, h.y, r + 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(h.x, h.y, r + 3.8, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Portrait Token
@@ -11540,12 +12007,14 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 10. Floating Combat / Damage / Objective Callouts
+  // 10. Floating Combat / Last-Hit Gold / Objective Callouts
   st.floats.forEach(f => {
     ctx.save();
-    ctx.globalAlpha = clamp(f.life, 0, 1);
-    ctx.fillStyle = f.color; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-    ctx.strokeStyle = "#05070c"; ctx.lineWidth = 3;
+    ctx.globalAlpha = clamp(f.life * (f.small ? 2.2 : 1.0), 0, 1);
+    ctx.fillStyle = f.color;
+    ctx.font = f.small ? "800 9px sans-serif" : "900 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "#05070c"; ctx.lineWidth = f.small ? 2.2 : 3;
     ctx.strokeText(f.text, f.x, f.y); ctx.fillText(f.text, f.x, f.y);
     ctx.restore();
   });
