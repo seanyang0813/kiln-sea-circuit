@@ -1733,8 +1733,10 @@
     <div class="panel">
       <div class="panel-title">
         <span>Match Complete — Full 10-Player Box Score &amp; Circuit Telemetry</span>
+        <button type="button" class="btn btn-xs" id="btn-circuit-comp-wr" data-testid="btn-circuit-comp-wr" onclick="toggleEndCompWR()" title="Optional: Reveal estimated Blue Comp vs Red Comp Win Rate breakdown">📊 Comp vs Comp WR: OFF</button>
       </div>
       <div style="font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:8px" data-testid="postmatch-winner" id="postmatch-winner">Victory</div>
+      <div id="postmatch-comp-wr-slot"></div>
       <div class="readout-box" id="postmatch-details"></div>
       <div class="accolades-grid" data-testid="postmatch-accolades" id="postmatch-accolades"></div>
       <div id="postmatch-boxscore"></div>
@@ -1816,7 +1818,7 @@
           <button type="button" class="btn btn-xs btn-gold" data-moba-macro="ObjectiveControl" onclick="setMobaMacro('ObjectiveControl')" title="Rotate 20s before objectives, drop River wards, contest focused Pit Clashes 5v5">🐉 Objectives</button>
           <button type="button" class="btn btn-xs" data-moba-macro="EarlySkirmish" onclick="setMobaMacro('EarlySkirmish')" title="Aggressive early invades, river-flank ganks, and fast skirmishes">⚡ Skirmish</button>
           <button type="button" class="btn btn-xs" data-moba-macro="ScaleLate" onclick="setMobaMacro('ScaleLate')" title="Safe waves, avoid dives, trade cross-map plates when conceding early objectives">🛡 Scale</button>
-          <button type="button" class="btn btn-xs" data-moba-macro="Split41" onclick="setMobaMacro('Split41')" title="Cross-Map Tradeoff! Top splits opposite side lane (+35% Turret/Plate Siege) during Objectives while 4 stall mid/pit">⚔ 4-1 Split</button>
+          <button type="button" class="btn btn-xs" data-moba-macro="Split41" onclick="setMobaMacro('Split41')" title="Cross-Map Tradeoff! Top splits opposite side lane (+28% Turret/Plate Siege) during Objectives while 4 stall mid/pit">⚔ 4-1 Split</button>
           <button type="button" class="btn btn-xs" data-moba-macro="AllInSiege" onclick="setMobaMacro('AllInSiege')" title="Group 5-man to crack turrets down the weakest enemy lane">🔥 Siege</button>
         </div>
 
@@ -3283,11 +3285,28 @@ function computeCompIdentity(champList) {
 }
 
 let showEndCompWR = false;
+function renderCircuitPostMatchCompWR() {
+  const slot = document.getElementById("postmatch-comp-wr-slot");
+  const btn = document.getElementById("btn-circuit-comp-wr");
+  if (btn) {
+    btn.classList.toggle("btn-gold", showEndCompWR);
+    btn.textContent = showEndCompWR ? "📊 Comp vs Comp WR: ON" : "📊 Comp vs Comp WR: OFF";
+  }
+  if (!slot) return;
+  const m = state.match;
+  if (showEndCompWR && m && m.bluePicks && m.redPicks) {
+    slot.innerHTML = renderCompWrBreakdownHtml(m.bluePicks, m.redPicks, m.blueMatchWin ? "Blue" : "Red");
+  } else {
+    slot.innerHTML = "";
+  }
+}
+
 function toggleEndCompWR() {
   SoundEngine.ui();
   showEndCompWR = !showEndCompWR;
   if (state.match && document.getElementById("match-draft") && !document.getElementById("match-draft").classList.contains("hidden")) renderDraft();
   if (mobaState && mobaState.winner) renderMobaPostMatch();
+  if (document.getElementById("match-postmatch") && !document.getElementById("match-postmatch").classList.contains("hidden")) renderCircuitPostMatchCompWR();
 }
 
 function computeCompMatchupWR(blueIds, redIds) {
@@ -4920,6 +4939,11 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
   const flexHtml = isFlex
     ? `<div class="qol-kit-row" style="border-left-color:#38bdf8"><strong>🔀 FLEX PICK (${slotList.length} Lanes: ${roles}):</strong> Safe early/blind pick — slots cleanly into multiple lanes &amp; identities.</div>`
     : "";
+  const tipPocketOwners = (state && state.roster) ? state.roster.filter(r => (r.pockets || []).includes(c.id)) : [];
+  const tipPocketNames = tipPocketOwners.map(r => `<strong>${r.name}</strong> (${ROLE_SHORT_MAP[r.slot] || r.slot})`).join(", ");
+  const pocketHtml = tipPocketOwners.length
+    ? `<div class="qol-kit-row" style="border-left-color:#facc15;background:rgba(68,48,10,0.45)"><strong style="color:#fde047">★ POCKET PICK — ${tipPocketNames}</strong><br/><span class="sub" style="font-size:10px;color:#fef08a">Grants +8% Combat Power &amp; Faster Ultimate Charge when piloted by this player!</span></div>`
+    : "";
   const tierPill = draftHintLayer >= 1
     ? `<span class="qol-color-pill" style="background:${tier.bg};color:${tier.color};border-color:${tier.color}">${tier.tier} TIER</span>`
     : "";
@@ -4950,6 +4974,7 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
       </div>
     </div>
     <div class="qol-body">
+      ${pocketHtml}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-bottom:6px;background:rgba(8,6,10,0.8);border:1.5px solid var(--ink);padding:5px 7px;font-size:11px">
         <div>🛡 Tank &nbsp;${renderStarStr(stars.tank, "#38bdf8")}</div>
         <div>⚔ Damage &nbsp;${renderStarStr(stars.dmg, "#fb7185")}</div>
@@ -5092,11 +5117,16 @@ function renderDraftInspector() {
   const stars = getChampStarRatings(c);
   const actTag = getChampActionTag(c);
   const roles = (c.slots || []).map(s => ROLE_SHORT_MAP[s] || s).join("/");
+  const inspOwners = (state && state.roster) ? state.roster.filter(r => (r.pockets || []).includes(c.id)) : [];
+  const inspPocketBadge = inspOwners.length
+    ? `<span class="badge badge-gold" style="border-color:#facc15;color:#fef08a;font-weight:900">★ POCKET: ${inspOwners.map(r => `${r.name.split(" ")[0]} (${ROLE_SHORT_MAP[r.slot] || r.slot})`).join(", ")}</span>`
+    : "";
   el.style.borderLeftColor = th.hex;
   el.innerHTML =
     `<img src="${port}" alt="${c.name}" style="width:42px;height:42px;object-fit:cover;border:2px solid var(--ink);outline:1.5px solid ${th.hex};flex-shrink:0" />` +
     `<div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px">` +
       `<strong style="font-family:var(--font-display);font-size:13px;color:var(--brass-bright)">${c.name.split(",")[0]}</strong>` +
+      `${inspPocketBadge}` +
       `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex}">${th.icon} ${th.name}</span>` +
       `<span class="badge">${roles}</span>` +
       `<span class="badge">${actTag}</span>` +
@@ -5437,7 +5467,7 @@ function renderDraft() {
     ? `<span class="badge" style="font-size:10px;border-color:#f87171;color:#fca5a5" title="Coin Flip: Rival picks 1st — you hold final R5 counter-pick!">🪙 2nd Pick (Counter)</span>`
     : `<span class="badge badge-blue" style="font-size:10px" title="Coin Flip: You pick 1st (B1)!">🪙 1st Pick (B1)</span>`;
   const endWrToggle = done
-    ? `<button type="button" class="btn btn-xs ${showEndCompWR ? "btn-gold" : ""}" id="btn-toggle-comp-wr" onclick="toggleEndCompWR()" title="Optional: Reveal estimated Blue Comp vs Red Comp Win Rate breakdown">${showEndCompWR ? "📊 Hide Comp WR" : "📊 Comp vs Comp WR"}</button>`
+    ? `<button type="button" class="btn btn-xs ${showEndCompWR ? "btn-gold" : ""}" id="btn-toggle-comp-wr" data-testid="btn-toggle-comp-wr" onclick="toggleEndCompWR()" title="Optional: Toggle estimated Blue Comp vs Red Comp Win Rate breakdown">${showEndCompWR ? "📊 Comp vs Comp WR: ON" : "📊 Comp vs Comp WR: OFF"}</button>`
     : "";
   document.getElementById("draft-coach-readout").innerHTML =
     sideCoinPill +
@@ -5596,7 +5626,7 @@ function renderDraft() {
           ${port ? `<img class="spr-thumb" style="width:36px;height:36px;border-color:${th.hex}" src="${port}" alt="" onmouseenter="showChampTooltip(event, '${c.id}', state.match.blueCores[${i}])" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()" />` : `<div style="width:36px;height:36px;background:#0a0b0f;border:1px dashed ${isTarget ? "var(--brass-bright)" : "rgba(200,164,93,0.28)"};flex-shrink:0"></div>`}
           <div style="min-width:0;flex:1">
             <div style="font-family:var(--font-display);font-weight:700;font-size:12px;color:${c ? "var(--text)" : "var(--muted)"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c ? `${th.icon} ${c.name.split(",")[0]}` : (isTarget ? "Pick any hero →" : "Open (click to focus)")}</div>
-            ${isPocket ? `<span class="badge badge-gold">★ Pocket</span>` : (c ? `<span class="sub">${getChampActionTag(c)}</span>` : "")}
+            ${isPocket ? `<span class="badge badge-gold">★ ${pl ? pl.name.split(" ")[0] + "'s " : ""}Pocket</span>` : (c ? `<span class="sub">${getChampActionTag(c)}</span>` : "")}
           </div>
         </div>
         ${c ? `<div style="display:flex;align-items:center;gap:4px;opacity:0.82" title="Auto-equipped optimal item (optional override)" onmouseenter="showCoreTooltip(event, state.match.blueCores[${i}])" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()"><span class="sub" style="font-size:9px;font-weight:700;color:var(--muted);white-space:nowrap">⚙ Auto:</span><select style="flex:1;min-width:0;font-size:9.5px;padding:1px 3px;background:rgba(10,12,18,0.65);color:var(--bone-dim);border:1px solid rgba(200,164,93,0.18)" data-testid="core-select-${i}" onchange="onCoreChange(${i}, this.value)">${coreOpts}</select></div>` : ""}
@@ -5734,8 +5764,8 @@ function renderDraft() {
       ? pocketOwners.map(r => `${r.name.split(" ")[0]} (${ROLE_SHORT_MAP[r.slot] || r.slot})`).join(", ")
       : "";
     const cardLive = !isBanned && !isPicked && !isLocked;
-    const pocketBadgeHtml = (cardLive && pocketOwners.length)
-      ? `<div style="position:absolute;left:4px;right:4px;bottom:34px;background:rgba(58,40,10,0.94);border:1px solid #facc15;color:#fef08a;font-size:8.5px;font-weight:900;padding:1px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,0.75)" title="Pocket Pick for ${pocketOwnerTxt}">★ ${pocketOwners[0].name.split(" ")[0]} (${ROLE_SHORT_MAP[pocketOwners[0].slot] || ""})</div>`
+    const pocketBadgeHtml = pocketOwners.length
+      ? `<div style="position:absolute;left:3px;right:3px;bottom:34px;background:linear-gradient(90deg,rgba(92,58,6,0.96),rgba(133,77,14,0.96));border:1.5px solid #fde047;border-radius:2px;color:#fef9c3;font-size:9px;font-weight:900;padding:1.5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(0,0,0,0.85);letter-spacing:0.2px" title="Pocket Pick for ${pocketOwnerTxt}">★ ${pocketOwnerTxt}</div>`
       : "";
     const cSlot0 = SLOTS.indexOf((c.slots && c.slots[0]) || "CenterPrio");
     const cSpike = typeof getMobaChampSpike === "function" ? getMobaChampSpike(c, cSlot0 >= 0 ? cSlot0 : 2) : { key: "Mid", tag: "⚖ Mid", col: "#7dd3fc" };
@@ -10037,6 +10067,7 @@ function showPostMatch() {
   `;
 
   m.blueMatchWin = blueMatchWin;
+  renderCircuitPostMatchCompWR();
   showMatchScreen("postmatch");
 }
 
@@ -10108,11 +10139,11 @@ const MOBA_CAMPS_INIT = [
   { id: "r_bot", team: "Red",  x: 694, y: 326, label: "Red Bramble" }
 ];
 const MOBA_BOSS_SCHEDULE = [
-  { t: 115, power: 1, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 1650, timingTag: "⚡ Early Tempo",  reward: "+15% Tower/Plate Siege (Snowballs Early!)" },
-  { t: 235, power: 2, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 2550, timingTag: "⚡ Mid Tower Crack", reward: "Siege Ram (-950 Tower HP · Accelerates Tempo)" },
-  { t: 350, power: 2, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 2850, timingTag: "👑 Late Scaling", reward: "Permanent +9% Combat (2× = Soul +17% Late!)" },
-  { t: 480, power: 3, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 4300, timingTag: "👑 Late Closer",  reward: "Empowered Waves +24% Power & +45% Siege (2m)" },
-  { t: 640, power: 4, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 5200, timingTag: "💀 Game Ender",   reward: "Execute <18% HP +30% Power (Ends Late Game!)" }
+  { t: 115, power: 1, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 1650, timingTag: "⚡ Early Tempo",    reward: "+14% Tower/Plate Siege (+375g team)" },
+  { t: 235, power: 2, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 2550, timingTag: "⚡ Mid Tower Crack", reward: "Siege Ram (-850 Tower HP · +500g team)" },
+  { t: 350, power: 2, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 2850, timingTag: "👑 Late Scaling",    reward: "Permanent +8% Combat (2× = Soul +16% · +550g)" },
+  { t: 480, power: 3, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 4300, timingTag: "👑 Late Closer",     reward: "Empowered Waves +22% Power & +40% Siege (+925g)" },
+  { t: 640, power: 4, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 5200, timingTag: "💀 Game Ender",      reward: "Execute <17% HP +28% Power (+1,000g · Ends Game!)" }
 ];
 
 const MOBA_ITEM_TIERS = {
@@ -10197,6 +10228,7 @@ function spawnMobaSparks(st, x, y, color, count = 8, speed = 55) {
 let lastMobaDraftTeams = null;
 
 function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
+  if (typeof hideQolTooltip === "function") hideQolTooltip();
   SoundEngine.confirm();
   stopMobaLoop();
   if (typeof stopCombatLoop === "function") { try { stopCombatLoop(); } catch (_) {} }
@@ -10287,6 +10319,8 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       stunTimer: 0, rootTimer: 0, slowTimer: 0, homeguard: 4.5,
       buffRed: 0, buffBlue: 0,
       aimAng: team === "Blue" ? -Math.PI / 4 : Math.PI * 0.75,
+      smoothFace: team === "Blue" ? 1 : -1,
+      walkPhase: idx * 1.15,
       laneStance: "CS", tradeTimer: 0, tradeCd: 2.2 + idx * 0.65,
       roamTimer: 0, roamLane: -1, gankTargetId: null, wardAlertCd: 0,
       lungeX: 0, lungeY: 0,
@@ -10335,8 +10369,9 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     firstBloodDone: false,
     blueMacro: "ObjectiveControl",
     redMacro: redDefaultMacro,
+    redDefaultMacro,
     blueFocusIdx: -1,
-    redFocusIdx: 3,
+    redFocusIdx: -1,
     blueKills: 0, redKills: 0,
     blueDrakes: 0, redDrakes: 0,
     blueGrubs: 0, redGrubs: 0,
@@ -10347,7 +10382,10 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     pitCamActive: false,
     pitCamZoom: 1.0,
     pitCamHold: 0,
-    crossMapTrade: null, // { team, heroName, role, laneName, turretHpPct, objName, x, y, timer }
+    pitCastLine: "",
+    pitCastTimer: 0,
+    crossMapTrade: null, // { team, heroName, role, laneName, turretHpPct, objName, x, y, timer, goldEarned }
+    objLedger: null,     // Live Objective-vs-CrossMap Tradeoff Ledger & Post-Boss Verdict!
     igl: {
       Blue: electIgl("Blue"),
       Red:  electIgl("Red")
@@ -10800,38 +10838,48 @@ function getMobaTargetPoint(st, h) {
   const objDef = activeObj || (preSetup ? nextDef : null);
 
   if (objDef) {
-    const alliesAtPit = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.disengaging && Math.hypot(a.x - MOBA_PIT.x, a.y - MOBA_PIT.y) < 175).length;
-    const enemiesAtPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - MOBA_PIT.x, e.y - MOBA_PIT.y) < 175).length;
+    const alliesAtPit = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.disengaging && Math.hypot(a.x - MOBA_PIT.x, a.y - MOBA_PIT.y) < 185).length;
+    const enemiesAtPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - MOBA_PIT.x, e.y - MOBA_PIT.y) < 185).length;
     const deadAllies = st.heroes.filter(a => a.team === h.team && a.respawn > 0).length;
+    const myGold = getMobaTeamTotalGold(st, h.team);
+    const enGold = getMobaTeamTotalGold(st, enemyTeam);
+    const behindMacro = (deadAllies >= 1 && objDef.power <= 3) || (myGold < enGold - 750 && objDef.power <= 2);
     const concedeObj = (deadAllies >= 2 && objDef.power < 4) || (enemiesAtPit >= alliesAtPit + 2 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) > 130);
-    const isIntentionalSplit = (macro === "Split41" && h.idx === 0 && objDef.power < 4) || (macro === "ScaleLate" && objDef.power <= 2 && (h.idx === 0 || h.idx === focusIdx));
+    const isIntentionalSplit = (macro === "Split41" && h.idx === 0 && objDef.power <= 3) ||
+      (macro === "ScaleLate" && objDef.power <= 2 && (h.idx === 0 || h.idx === focusIdx)) ||
+      (behindMacro && h.idx === 0 && objDef.power <= 2) ||
+      (objDef.power === 1 && (h.idx === 0 || h.idx === 3) && macro !== "EarlySkirmish");
 
     const shouldRotate = !concedeObj && !isIntentionalSplit && (
       (objDef.commit >= 5) ||
       (objDef.commit === 4 && (h.idx !== 0 || macro === "ObjectiveControl")) ||
-      (objDef.commit <= 2 && (h.idx === 1 || h.idx === 2 || macro === "EarlySkirmish"))
+      (objDef.commit <= 2 && (h.idx === 1 || h.idx === 2 || h.idx === 4 || macro === "EarlySkirmish"))
     );
     if (shouldRotate) {
-      // Clean Front-to-Back Objective Pit Formation! Blue approaches West/SW, Red approaches East/NE around the Boss!
+      // Clean Front-to-Back 5v5 Objective Pit Formation! Blue holds West semicircle, Red holds East semicircle with zero sprite overlap!
       h.laneStance = "OBJ";
       const isFront = h.isMelee || h.idx === 0 || h.idx === 1;
-      const baseAng = h.team === "Blue" ? Math.PI * 0.88 : -Math.PI * 0.12;
-      const spread = (h.idx - 2) * 0.34;
-      const rad = (activeObj ? (isFront ? 46 : 74) : (isFront ? 62 : 88));
-      return { x: MOBA_PIT.x + Math.cos(baseAng + spread) * rad, y: MOBA_PIT.y + Math.sin(baseAng + spread) * (rad * 0.82), mode: activeObj ? "boss" : "setup" };
+      const baseAng = h.team === "Blue" ? Math.PI * 0.96 : -Math.PI * 0.04;
+      const frontSlots = [0, 1];
+      const backSlots = [2, 3, 4];
+      const rank = isFront ? (frontSlots.indexOf(h.idx) >= 0 ? frontSlots.indexOf(h.idx) - 0.5 : 0) : (backSlots.indexOf(h.idx) >= 0 ? backSlots.indexOf(h.idx) - 1 : 0);
+      const spread = isFront ? rank * 0.68 : rank * 0.52;
+      const rad = activeObj ? (isFront ? 60 : 104) : (isFront ? 76 : 118);
+      return { x: MOBA_PIT.x + Math.cos(baseAng + spread) * rad, y: MOBA_PIT.y + Math.sin(baseAng + spread) * (rad * 0.78), mode: activeObj ? "boss" : "setup" };
     }
-    // Cross-Map Tradeoff! If conceding or intentionally splitting during a live objective, aggressively shove the side turret!
-    if ((concedeObj || isIntentionalSplit) && h.lane >= 0 && (h.lane === 0 || h.lane === 2)) {
-      const sideT = st.turrets.filter(t => t.team === enemyTeam && t.lane === h.lane && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
+    // Cross-Map Tradeoff! If conceding or intentionally splitting during a live objective, aggressively shove the opposite side turret!
+    if ((concedeObj || isIntentionalSplit) && (h.lane === 0 || h.lane === 2 || h.idx === 0 || h.idx === 3)) {
+      const splitLane = (h.lane === 0 || h.lane === 2) ? h.lane : (h.idx === 0 ? 0 : 2);
+      const sideT = st.turrets.filter(t => t.team === enemyTeam && t.lane === splitLane && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
       if (sideT) {
         h.laneStance = "SPLIT";
-        const allyM = st.minions.filter(m => m.team === h.team && m.lane === h.lane && m.hp > 0);
+        const allyM = st.minions.filter(m => m.team === h.team && m.lane === splitLane && m.hp > 0);
         if (allyM.length) {
           const lead = allyM.reduce((best, m) => (h.team === "Blue" ? m.frac > best.frac : m.frac < best.frac) ? m : best, allyM[0]);
-          const [sx, sy] = samplePolyline(MOBA_LANES[h.lane], clamp(lead.frac + (h.team === "Blue" ? -0.022 : 0.022), 0.12, 0.88));
+          const [sx, sy] = samplePolyline(MOBA_LANES[splitLane], clamp(lead.frac + (h.team === "Blue" ? -0.020 : 0.020), 0.12, 0.88));
           return { x: sx, y: sy, mode: "crossmap" };
         }
-        return { x: sideT.x + (h.team === "Blue" ? -42 : 42), y: sideT.y, mode: "crossmap" };
+        return { x: sideT.x + (h.team === "Blue" ? -40 : 40), y: sideT.y, mode: "crossmap" };
       }
     }
   }
@@ -11020,13 +11068,78 @@ function stepMoba(dt) {
   if (st.majorFight) { st.majorFight.timer -= dt; if (st.majorFight.timer <= 0) st.majorFight = null; }
   if (st.ribbon) { st.ribbon.life -= dt; if (st.ribbon.life <= 0) st.ribbon = null; }
   if (st.crossMapTrade) { st.crossMapTrade.timer -= dt; if (st.crossMapTrade.timer <= 0) st.crossMapTrade = null; }
+  if (st.pitCastTimer > 0) { st.pitCastTimer = Math.max(0, st.pitCastTimer - dt); if (st.pitCastTimer <= 0) st.pitCastLine = ""; }
+  if (st.objLedger && st.objLedger.verdictTimer > 0) {
+    st.objLedger.verdictTimer = Math.max(0, st.objLedger.verdictTimer - dt);
+    if (st.objLedger.verdictTimer <= 0 && !st.boss) st.objLedger = null;
+  }
 
-  // Focused Mid-Map Objective Pit Broadcast Camera (Auto-zooms 2.25x during contested Objective Pit Clashes!)
-  const bluePitCnt = st.heroes.filter(h => h.team === "Blue" && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 195).length;
-  const redPitCnt  = st.heroes.filter(h => h.team === "Red"  && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 195).length;
-  const pitContested = !!st.boss && ((bluePitCnt >= 1 && redPitCnt >= 1) || (bluePitCnt + redPitCnt >= 3));
-  if (pitContested) st.pitCamHold = 2.2;
-  else if (st.pitCamHold > 0) st.pitCamHold = Math.max(0, st.pitCamHold - dt);
+  // Focused Mid-Map Objective Pit Broadcast Camera (Auto-zooms 2.25x during intentional Objective pulls & 5v5 Pit Clashes!)
+  const bluePitCnt = st.heroes.filter(h => h.team === "Blue" && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 210).length;
+  const redPitCnt  = st.heroes.filter(h => h.team === "Red"  && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 210).length;
+  const pitContested = !!st.boss && ((bluePitCnt >= 1 && redPitCnt >= 1) || (bluePitCnt + redPitCnt >= 2));
+
+  // Live Objective-vs-Cross-Map Tradeoff Tracker (Detects side-lane split-pushers pushing while enemies commit to the Pit!)
+  if (st.boss) {
+    if (!st.objLedger || st.objLedger.objName !== st.boss.name || st.objLedger.resolved) {
+      st.objLedger = {
+        objName: st.boss.name, objIcon: st.boss.icon, objColor: st.boss.color, objReward: st.boss.timingTag || "",
+        pitBlue: bluePitCnt, pitRed: redPitCnt,
+        crossTeam: null, crossRole: null, crossHero: null, crossLane: null, crossX: 0, crossY: 0,
+        turretHpPct: 100, plates: 0, turrets: 0, crossGold: 0,
+        resolved: false, verdictText: "", verdictTimer: 0
+      };
+    }
+    st.objLedger.pitBlue = bluePitCnt;
+    st.objLedger.pitRed  = redPitCnt;
+    // Detect active side-lane cross-map splitters (even while shoving wave toward undefended tower!)
+    const splitters = st.heroes.filter(h => {
+      if (h.respawn > 0) return false;
+      const enPit = h.team === "Blue" ? redPitCnt : bluePitCnt;
+      if (enPit < 2) return false;
+      const farFromPit = Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) > 200;
+      const sideLane = (h.lane === 0 || h.lane === 2 || h.laneStance === "SPLIT");
+      return farFromPit && sideLane && (h.laneStance === "SPLIT" || Math.hypot(h.x - MOBA_BASES[h.team].x, h.y - MOBA_BASES[h.team].y) > 350);
+    }).sort((a, b) => Math.hypot(b.x - MOBA_BASES[b.team].x, b.y - MOBA_BASES[b.team].y) - Math.hypot(a.x - MOBA_BASES[a.team].x, a.y - MOBA_BASES[a.team].y));
+    if (splitters.length) {
+      const sp = splitters[0];
+      const spEn = sp.team === "Blue" ? "Red" : "Blue";
+      const spLaneIdx = (sp.lane === 0 || sp.lane === 2) ? sp.lane : (sp.idx === 0 ? 0 : 2);
+      const spT = st.turrets.filter(t => t.team === spEn && t.lane === spLaneIdx && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
+      const laneNm = ["TOP", "MID", "BOT"][spLaneIdx] || "SIDE";
+      st.objLedger.crossTeam = sp.team;
+      st.objLedger.crossRole = sp.role;
+      st.objLedger.crossHero = sp.champ.name.split(",")[0];
+      st.objLedger.crossLane = laneNm;
+      st.objLedger.crossX = spT ? spT.x : sp.x;
+      st.objLedger.crossY = spT ? spT.y : sp.y;
+      st.objLedger.turretHpPct = spT ? Math.max(0, Math.round((spT.hp / spT.maxHp) * 100)) : 0;
+      if (!st.crossMapTrade || st.crossMapTrade.timer < 0.8) {
+        st.crossMapTrade = {
+          team: sp.team, heroId: sp.id, heroName: sp.champ.name.split(",")[0], role: sp.role,
+          laneName: laneNm, turretHpPct: st.objLedger.turretHpPct,
+          objName: st.boss.name, x: st.objLedger.crossX, y: st.objLedger.crossY,
+          timer: 1.6, goldEarned: st.objLedger.crossGold
+        };
+      }
+    }
+  }
+
+  if (pitContested) {
+    st.pitCamHold = 2.6;
+    if (st.boss.hp <= 950 && st.pitCastTimer < 0.8) {
+      st.pitCastLine = `⚡ ${st.boss.name.toUpperCase()} IN SMITE RANGE (${Math.round(st.boss.hp)} HP) — ${bluePitCnt}v${redPitCnt} STANDOFF AT THE PIT!`;
+      st.pitCastTimer = 2.0;
+    } else if (!st.pitCastLine) {
+      const tradeTag = (st.objLedger && st.objLedger.crossTeam)
+        ? ` | ⚡ CROSS-MAP: ${st.objLedger.crossTeam.toUpperCase()} ${st.objLedger.crossRole} pushing ${st.objLedger.crossLane}!`
+        : "";
+      st.pitCastLine = (bluePitCnt >= 1 && redPitCnt >= 1)
+        ? `⚔ ${bluePitCnt}v${redPitCnt} ${st.boss.name.toUpperCase()} TEAMFIGHT${tradeTag}`
+        : `🎯 ${(bluePitCnt > redPitCnt ? "BLUE" : "RED")} starting ${st.boss.name.toUpperCase()} (${Math.max(bluePitCnt, redPitCnt)} in pit)${tradeTag}`;
+      st.pitCastTimer = 2.6;
+    }
+  } else if (st.pitCamHold > 0) st.pitCamHold = Math.max(0, st.pitCamHold - dt);
   st.pitCamActive = !st.winner && (
     st.pitCamMode === "pit" ||
     (st.pitCamMode === "auto" && (pitContested || st.pitCamHold > 0))
@@ -11054,13 +11167,15 @@ function stepMoba(dt) {
       : Math.round((st.powerPlay.startDiff) - curDiff);
   }
 
-  // Adaptive Red AI General Game Plan
+  // Adaptive Red AI General Game Plan (Respects Split41 cross-map tradeoffs during Grubs/Herald/Drake instead of always 5-stacking!)
   const redEarlyCnt = st.heroes.filter(h => h.team === "Red" && h.spike.key === "Early").length;
   const redLateCnt = st.heroes.filter(h => h.team === "Red" && h.spike.key === "Late").length;
+  const nextObjPow = st.boss ? st.boss.power : MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)].power;
   if (st.redBuff === "SovereignBaron" || st.redBuff === "KilnElder") st.redMacro = "AllInSiege";
-  else if (st.boss || (st.nextBossAt - st.matchSec) <= 22) st.redMacro = "ObjectiveControl";
+  else if ((st.boss || (st.nextBossAt - st.matchSec) <= 22) && nextObjPow >= 3) st.redMacro = "ObjectiveControl";
+  else if ((st.boss || (st.nextBossAt - st.matchSec) <= 22) && (curDiff > 850 || st.redDefaultMacro === "Split41")) st.redMacro = "Split41";
   else if (st.matchSec < 250) st.redMacro = redEarlyCnt >= 2 ? "EarlySkirmish" : (redLateCnt >= 2 ? "ScaleLate" : "ObjectiveControl");
-  else st.redMacro = (Math.floor(st.matchSec / 80) % 2 === 0) ? "Split41" : "ObjectiveControl";
+  else st.redMacro = (Math.floor(st.matchSec / 85) % 2 === 0) ? "Split41" : "ObjectiveControl";
 
   // Spawn Minion Waves every 25s match-time
   if (st.matchSec >= st.nextWaveAt) {
@@ -11073,7 +11188,7 @@ function stepMoba(dt) {
     const nextDef = MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)];
     if (!st.bossWarnLogged && (st.nextBossAt - st.matchSec) <= 20 && (st.nextBossAt - st.matchSec) > 0) {
       st.bossWarnLogged = true;
-      st.ticker = `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNS IN 20s — TEAMS WARDING RIVER PIT!`;
+      st.ticker = `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNS IN 20s — CONTEST PIT OR TRADE CROSS-MAP!`;
       showMobaRibbon(st, `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} IN 20s`, nextDef.color);
     }
     if (st.matchSec >= st.nextBossAt) {
@@ -11299,11 +11414,37 @@ function stepMoba(dt) {
       if (!t.fallenLogged) {
         t.fallenLogged = true;
         const killerTeam = t.team === "Blue" ? "Red" : "Blue";
-        st.heroes.filter(h => h.team === killerTeam).forEach(h => { h.gold += 175; h.xp += 38; });
+        const perHero = t.tier === 1 ? 130 : 165;
+        st.heroes.filter(h => h.team === killerTeam).forEach(h => { h.gold += perHero; h.xp += 38; });
+        const nearPushers = st.heroes.filter(h => h.team === killerTeam && h.respawn <= 0 && Math.hypot(h.x - t.x, h.y - t.y) < 185);
+        const localBonus = t.tier === 1 ? 150 : 0;
+        if (localBonus > 0 && nearPushers.length) {
+          const share = Math.round(localBonus / nearPushers.length);
+          nearPushers.forEach(h => { h.gold += share; });
+        }
+        const totalTurretGold = perHero * 5 + (nearPushers.length ? localBonus : 0);
         const laneName = ["TOP","MID","BOT"][t.lane];
-        st.ticker = `💥 ${killerTeam.toUpperCase()} DESTROYED ${laneName} ${t.tier === 1 ? "OUTER" : "INNER"} TURRET! (+875g team)`;
-        pushMobaKillfeed(st, `💥 ${killerTeam.toUpperCase()} ${laneName} ${t.tier === 1 ? "T1" : "T2"} TURRET`, null, null, "#fbbf24");
-        if (t.tier === 2) showMobaRibbon(st, `💥 ${killerTeam.toUpperCase()} CRACKED ${laneName} INNER — SUPER MINIONS!`, "#fbbf24");
+        const isCrossObjTurret = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(t.x - MOBA_PIT.x, t.y - MOBA_PIT.y) > 195);
+        if (isCrossObjTurret) {
+          st.objLedger.turrets += 1;
+          st.objLedger.crossGold += totalTurretGold;
+          st.objLedger.crossTeam = killerTeam;
+          st.objLedger.crossLane = laneName;
+          st.objLedger.turretHpPct = 0;
+          if (nearPushers[0]) {
+            st.objLedger.crossRole = nearPushers[0].role;
+            st.objLedger.crossHero = nearPushers[0].champ.name.split(",")[0];
+          }
+          st.ticker = `⚡ CROSS-MAP TURRET! ${killerTeam.toUpperCase()} cracked ${laneName} ${t.tier === 1 ? "T1" : "T2"} (+${totalTurretGold}g) during ${st.objLedger.objName}!`;
+          pushMobaKillfeed(st, `⚡ X-MAP ${killerTeam.toUpperCase()} ${laneName} ${t.tier === 1 ? "T1" : "T2"} (+${totalTurretGold}g)`, null, null, "#facc15");
+          showMobaRibbon(st, `⚡ CROSS-MAP TRADE: ${killerTeam.toUpperCase()} TOOK ${laneName} ${t.tier === 1 ? "T1" : "T2"} (+${totalTurretGold}g)!`, "#facc15");
+          st.pitCastLine = `⚡ CROSS-MAP PAYOFF! ${killerTeam.toUpperCase()} destroys ${laneName} ${t.tier === 1 ? "T1" : "T2"} (+${totalTurretGold}g) while Pit is contested!`;
+          st.pitCastTimer = 3.2;
+        } else {
+          st.ticker = `💥 ${killerTeam.toUpperCase()} DESTROYED ${laneName} ${t.tier === 1 ? "OUTER" : "INNER"} TURRET! (+${totalTurretGold}g)`;
+          pushMobaKillfeed(st, `💥 ${killerTeam.toUpperCase()} ${laneName} ${t.tier === 1 ? "T1" : "T2"} TURRET`, null, null, "#fbbf24");
+          if (t.tier === 2) showMobaRibbon(st, `💥 ${killerTeam.toUpperCase()} CRACKED ${laneName} INNER — SUPER MINIONS!`, "#fbbf24");
+        }
         spawnMobaSparks(st, t.x, t.y, "#fbbf24", 14, 70);
         st.vfx.push({ kind: "ring", x: t.x, y: t.y, r: 48, color: "#fbbf24", life: 0.55 });
         SoundEngine.ko();
@@ -11455,9 +11596,9 @@ function stepMoba(dt) {
     const pocketMult = h.isPocket ? 1.08 : 1.0;
     const spikeMult = getMobaSpikeMult(h.spike.key, st.matchSec);
     const drakeCount = h.team === "Blue" ? st.blueDrakes : st.redDrakes;
-    const soulBonus = drakeCount >= 2 ? 1.08 : 1.0;
+    const soulBonus = drakeCount >= 2 ? 1.074 : 1.0;
     const teamBuff = h.team === "Blue" ? st.blueBuff : st.redBuff;
-    const objBuffMult = (1 + drakeCount * 0.09) * soulBonus * (teamBuff === "KilnElder" ? 1.30 : teamBuff === "SovereignBaron" ? 1.24 : 1.0);
+    const objBuffMult = (1 + drakeCount * 0.08) * soulBonus * (teamBuff === "KilnElder" ? 1.28 : teamBuff === "SovereignBaron" ? 1.22 : 1.0);
     const wardNear = st.wards.some(w => w.team === h.team && Math.hypot(w.x - h.x, w.y - h.y) < 120);
     const clutchMult = (st.majorFight
       ? (h.nerves === "BrightLights" ? 1.09 : h.nerves === "StageFright" ? 0.94 : 1 + (h.composure - 12) * 0.01)
@@ -11580,22 +11721,33 @@ function stepMoba(dt) {
         tgt.lastHitBy = h; tgt.lastHitAt = st.matchSec; tgt.hitFlash = 0.2;
       } else if (targetKind === "turret" || targetKind === "nexus") {
         const myIdStats = (h.team === "Blue" ? st.blueIdentity?.stats : st.redIdentity?.stats) || { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 };
-        const grubBonus = 1 + (h.team === "Blue" ? st.blueGrubs : st.redGrubs) * 0.15;
-        const greenSiege = h.champ.color === "Green" ? 1.16 : 1.0;
-        const lateSiege = (teamBuff === "SovereignBaron" ? 1.45 : teamBuff === "KilnElder" ? 1.38 : 1.0) * (st.matchSec > 720 ? 1.35 : 1.0);
+        const grubBonus = 1 + (h.team === "Blue" ? st.blueGrubs : st.redGrubs) * 0.14;
+        const greenSiege = h.champ.color === "Green" ? 1.15 : 1.0;
+        const lateSiege = (teamBuff === "SovereignBaron" ? 1.40 : teamBuff === "KilnElder" ? 1.35 : 1.0) * (st.matchSec > 720 ? 1.35 : 1.0);
         const plateArmor = (targetKind === "turret" && tgt.tier === 1 && tgt.plates > 0 && st.matchSec < 480) ? 0.86 : 1.0;
-        // Cross-Map Objective Tradeoff! Undefended side-lane push while enemy is pulled to Mid-Map Pit gets +35% Split Siege!
+        // Cross-Map Objective Tradeoff! Undefended side-lane push while enemy is pulled to Mid-Map Pit gets +28% Split Siege!
         const objWindow = !!st.boss || ((st.nextBossAt - st.matchSec) <= 22 && (st.nextBossAt - st.matchSec) > 0);
         const enemiesNearPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - MOBA_PIT.x, e.y - MOBA_PIT.y) < 225).length;
         const isCrossMap = targetKind === "turret" && objWindow && enemiesNearPit >= 1 && Math.hypot(tgt.x - MOBA_PIT.x, tgt.y - MOBA_PIT.y) > 195;
-        const crossMapMult = isCrossMap ? 1.35 : 1.0;
+        const crossMapMult = isCrossMap ? 1.28 : 1.0;
         if (isCrossMap) {
           const laneName = ["TOP", "MID", "BOT"][tgt.lane] || "SIDE";
           const objName = st.boss ? st.boss.name : MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)].name;
+          const hpPct = Math.max(0, Math.round((tgt.hp / tgt.maxHp) * 100));
+          if (st.objLedger && !st.objLedger.resolved) {
+            st.objLedger.crossTeam = h.team;
+            st.objLedger.crossRole = h.role;
+            st.objLedger.crossHero = h.champ.name.split(",")[0];
+            st.objLedger.crossLane = laneName;
+            st.objLedger.crossX = tgt.x;
+            st.objLedger.crossY = tgt.y;
+            st.objLedger.turretHpPct = hpPct;
+          }
           st.crossMapTrade = {
             team: h.team, heroId: h.id, heroName: h.champ.name.split(",")[0], role: h.role,
-            laneName, turretHpPct: Math.max(0, Math.round((tgt.hp / tgt.maxHp) * 100)),
-            objName, x: tgt.x, y: tgt.y, timer: 2.8
+            laneName, turretHpPct: hpPct,
+            objName, x: tgt.x, y: tgt.y, timer: 3.0,
+            goldEarned: st.objLedger ? st.objLedger.crossGold : 0
           };
         }
         dmg *= grubBonus * greenSiege * lateSiege * myIdStats.siegeMult * plateArmor * crossMapMult;
@@ -11621,11 +11773,18 @@ function stepMoba(dt) {
         const thresh = tgt.plates === 3 ? 0.67 : tgt.plates === 2 ? 0.34 : 0.01;
         if (tgt.hp / tgt.maxHp <= thresh) {
           tgt.plates--;
+          const plateGold = 140;
           const nearAttackers = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && Math.hypot(a.x - tgt.x, a.y - tgt.y) < 165);
-          const share = Math.round(160 / Math.max(1, nearAttackers.length));
+          const share = Math.round(plateGold / Math.max(1, nearAttackers.length));
           nearAttackers.forEach(a => { a.gold += share; });
+          const isCrossPlate = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(tgt.x - MOBA_PIT.x, tgt.y - MOBA_PIT.y) > 195);
+          if (isCrossPlate) {
+            st.objLedger.plates += 1;
+            st.objLedger.crossGold += plateGold;
+            if (st.crossMapTrade) st.crossMapTrade.goldEarned = st.objLedger.crossGold;
+          }
           spawnMobaSparks(st, tgt.x, tgt.y, "#facc15", 8, 52);
-          st.floats.push({ x: tgt.x, y: tgt.y - 20, text: "🏛 PLATE +160g", color: "#fde047", life: 1.05 });
+          st.floats.push({ x: tgt.x, y: tgt.y - 20, text: isCrossPlate ? "⚡ X-MAP PLATE +140g" : "🏛 PLATE +140g", color: "#fde047", life: 1.15 });
         }
       }
       h.dmgDealt += dmg;
@@ -11636,7 +11795,7 @@ function stepMoba(dt) {
       if (isBig && targetKind === "hero" && dmg >= 115) {
         st.floats.push({ x: tgt.x + (Math.random() - 0.5) * 14, y: tgt.y - 16, text: `${Math.round(dmg)}!`, color: "#fef08a", life: 0.68 });
       }
-      if (targetKind === "hero" && teamBuff === "KilnElder" && tgt.hp > 0 && (tgt.hp / tgt.maxHp) < 0.18) {
+      if (targetKind === "hero" && teamBuff === "KilnElder" && tgt.hp > 0 && (tgt.hp / tgt.maxHp) < 0.17) {
         tgt.hp = 0;
         spawnMobaSparks(st, tgt.x, tgt.y, "#f43f5e", 12, 72);
         st.floats.push({ x: tgt.x, y: tgt.y - 20, text: "🔥 ELDER EXECUTE!", color: "#f43f5e", life: 1.25 });
@@ -11703,6 +11862,10 @@ function stepMoba(dt) {
           h.charge = 0; h.castFlash = 0.54;
           h.castLabel = `★ ${h.champ.odName || "OVERDRIVE"}`; h.castLabelTimer = 1.35;
           h.lungeX = Math.cos(aimAng) * 6; h.lungeY = Math.sin(aimAng) * 6;
+          if (Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 225) {
+            st.pitCastLine = `★ ${h.team.toUpperCase()} ${h.champ.name.split(",")[0]} unleashes ${h.champ.odName || "OVERDRIVE"} into the Pit fight!`;
+            st.pitCastTimer = 2.6;
+          }
           const odBase = (h.champ.sigDmg || 110) * (h.champ.odDmgMult || 1.45);
           const odDmg = odBase * rp.odMult * totalPower;
           applyHeroHit(target, odDmg, true);
@@ -11843,26 +12006,57 @@ function stepMoba(dt) {
             st.nextBossIdx = Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx + 1);
             st.nextBossAt = st.matchSec + (b.power >= 3 ? 195 : 140);
             spawnMobaSparks(st, MOBA_PIT.x, MOBA_PIT.y, b.color, 18, 85);
+            let bossTeamGold = 375;
             if (b.id === "EmberGrubs") {
               if (h.team === "Blue") st.blueGrubs++; else st.redGrubs++;
-              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 70; a.xp += 32; });
+              bossTeamGold = 375;
+              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 75; a.xp += 32; });
             } else if (b.id === "KilnHerald") {
-              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 95; a.xp += 42; });
+              bossTeamGold = 500;
+              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 100; a.xp += 42; });
               spawnKilnHeraldUnit(st, h.team);
             } else if (b.id === "SolarDrake") {
               if (h.team === "Blue") st.blueDrakes++; else st.redDrakes++;
-              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 115; a.xp += 46; });
+              bossTeamGold = 550;
+              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 110; a.xp += 46; });
               const dCnt = h.team === "Blue" ? st.blueDrakes : st.redDrakes;
               if (dCnt >= 2) showMobaRibbon(st, `☀ ${h.team.toUpperCase()} CLAIMED DRAGON SOUL!`, "#f59e0b");
             } else {
               if (h.team === "Blue") { st.blueBuff = b.id; st.blueBuffSec = 120; }
               else { st.redBuff = b.id; st.redBuffSec = 120; }
               if (b.id === "SovereignBaron") st.powerPlay = { team: h.team, startDiff: curDiff, diff: 0 };
-              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += 190; a.xp += 68; });
+              const perG = b.id === "KilnElder" ? 200 : 185;
+              bossTeamGold = perG * 5;
+              st.heroes.filter(a => a.team === h.team).forEach(a => { a.gold += perG; a.xp += 68; });
             }
-            st.ticker = `🏆 ${h.team.toUpperCase()} CLAIMED ${b.stars} ${b.name.toUpperCase()}! (${b.reward})`;
-            pushMobaKillfeed(st, `${b.icon} ${h.team.toUpperCase()} ${b.name.toUpperCase()}`, h.champ, null, b.color);
-            showMobaRibbon(st, `🏆 ${h.team.toUpperCase()} CLAIMED ${b.icon} ${b.name.toUpperCase()}!`, b.color);
+            // Resolve Objective-vs-Cross-Map Trade Verdict!
+            if (st.objLedger && !st.objLedger.resolved) {
+              st.objLedger.resolved = true;
+              const L = st.objLedger;
+              if (L.crossTeam && (L.crossGold > 0 || L.turrets > 0 || L.plates > 0)) {
+                const parts = [];
+                if (L.turrets > 0) parts.push(`${L.crossLane} Turret`);
+                if (L.plates > 0) parts.push(`${L.plates} Plate${L.plates > 1 ? "s" : ""}`);
+                const crossDesc = `${L.crossTeam.toUpperCase()} ${L.crossRole || "SIDE"} took ${parts.join(" + ")} (+${L.crossGold}g)`;
+                const verdict = `⚖ TRADE VERDICT: ${h.team.toUpperCase()} ${b.icon} ${b.name} (+${bossTeamGold}g) ↔ ${crossDesc}!`;
+                L.verdictText = verdict;
+                L.verdictTimer = 5.5;
+                st.ticker = verdict;
+                st.pitCastLine = verdict;
+                st.pitCastTimer = 4.8;
+                pushMobaKillfeed(st, `⚖ ${h.team.toUpperCase()} ${b.name} ↔ ${L.crossTeam.toUpperCase()} +${L.crossGold}g`, h.champ, null, "#facc15");
+                showMobaRibbon(st, verdict, "#facc15");
+              } else {
+                L.verdictTimer = 0;
+                st.ticker = `🏆 ${h.team.toUpperCase()} CLAIMED ${b.stars} ${b.name.toUpperCase()}! (${b.reward})`;
+                pushMobaKillfeed(st, `${b.icon} ${h.team.toUpperCase()} ${b.name.toUpperCase()}`, h.champ, null, b.color);
+                showMobaRibbon(st, `🏆 ${h.team.toUpperCase()} CLAIMED ${b.icon} ${b.name.toUpperCase()}!`, b.color);
+              }
+            } else {
+              st.ticker = `🏆 ${h.team.toUpperCase()} CLAIMED ${b.stars} ${b.name.toUpperCase()}! (${b.reward})`;
+              pushMobaKillfeed(st, `${b.icon} ${h.team.toUpperCase()} ${b.name.toUpperCase()}`, h.champ, null, b.color);
+              showMobaRibbon(st, `🏆 ${h.team.toUpperCase()} CLAIMED ${b.icon} ${b.name.toUpperCase()}!`, b.color);
+            }
             SoundEngine.bell(2);
           }
         }
@@ -11883,21 +12077,28 @@ function stepMoba(dt) {
       } else { h.vx *= 0.65; h.vy *= 0.65; }
     }
 
+    const spdNow = Math.hypot(h.vx || 0, h.vy || 0);
+    h.walkPhase = (h.walkPhase || 0) + (spdNow > 8 ? (spdNow * 0.14) : 1.9) * dt;
+    const desiredFace = Math.cos(h.aimAng || 0) < -0.10 ? -1 : (Math.cos(h.aimAng || 0) > 0.10 ? 1 : ((h.smoothFace || 1) >= 0 ? 1 : -1));
+    h.smoothFace = (h.smoothFace || desiredFace) + (desiredFace - (h.smoothFace || desiredFace)) * clamp(dt * 11, 0.12, 0.48);
+
     h.x = clamp(h.x, 30, 930);
     h.y = clamp(h.y, 26, 514);
   });
 
-  // Soft Hero Separation Repulsion (keeps 2v2 bot lane & skirmish fighters cleanly legible without stacking!)
+  // Soft Hero Separation Repulsion (38px in Objective Pit Arena so full-body sprites stand cleanly in formation with zero overlap!)
   for (let i = 0; i < st.heroes.length; i++) {
     const a = st.heroes[i];
     if (a.respawn > 0 || a.dash) continue;
+    const aInPit = Math.hypot(a.x - MOBA_PIT.x, a.y - MOBA_PIT.y) < 195;
     for (let j = i + 1; j < st.heroes.length; j++) {
       const b = st.heroes[j];
       if (b.respawn > 0 || b.dash) continue;
+      const minSep = (aInPit || Math.hypot(b.x - MOBA_PIT.x, b.y - MOBA_PIT.y) < 195) ? 38 : 26;
       const dx = b.x - a.x, dy = b.y - a.y;
       const d = Math.hypot(dx, dy);
-      if (d > 0.5 && d < 24) {
-        const push = (24 - d) * 0.22;
+      if (d > 0.5 && d < minSep) {
+        const push = (minSep - d) * 0.28;
         const ux = dx / d, uy = dy / d;
         a.x = clamp(a.x - ux * push, 30, 930); a.y = clamp(a.y - uy * push, 26, 514);
         b.x = clamp(b.x + ux * push, 30, 930); b.y = clamp(b.y + uy * push, 26, 514);
@@ -12055,7 +12256,7 @@ function renderMobaPostMatch() {
     </div>
     <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
       ${st.isCircuitMatch ? `<button type="button" class="btn btn-green btn-sm" onclick="recordMobaCircuitResult()">🏆 Record Circuit Result → Post-Match &amp; Standings</button>` : ""}
-      <button type="button" class="btn btn-sm ${showEndCompWR ? "btn-gold" : ""}" id="btn-postmatch-comp-wr" onclick="toggleEndCompWR()" title="Optional: Compare Pre-Game Comp vs Comp Win Rate estimate against the match outcome">${showEndCompWR ? "📊 Hide Comp WR" : "📊 Pre-Game Comp WR"}</button>
+      <button type="button" class="btn btn-sm ${showEndCompWR ? "btn-gold" : ""}" id="btn-postmatch-comp-wr" data-testid="btn-postmatch-comp-wr" onclick="toggleEndCompWR()" title="Optional: Toggle estimated Blue Comp vs Red Comp Win Rate breakdown against match outcome">${showEndCompWR ? "📊 Comp vs Comp WR: ON" : "📊 Comp vs Comp WR: OFF"}</button>
       <button type="button" class="btn btn-gold btn-sm" onclick="launchExperimentalMoba(false, true)">↻ Rematch Same Comps</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="launchExperimentalMoba(false, false)">🎲 New Random 5v5</button>
       <button type="button" class="btn btn-sm" onclick="exitExperimentalMoba()">← Return to Club HQ</button>
@@ -12119,11 +12320,17 @@ function syncMobaHud() {
   }
   const cmEl = el("moba-crossmap-pill");
   if (cmEl) {
-    if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
+    if (st.objLedger && st.objLedger.verdictTimer > 0 && st.objLedger.verdictText) {
+      cmEl.classList.remove("hidden");
+      cmEl.style.borderColor = "#facc15";
+      cmEl.innerHTML = st.objLedger.verdictText;
+    } else if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
       const cm = st.crossMapTrade;
+      const gBanked = st.objLedger ? st.objLedger.crossGold : (cm.goldEarned || 0);
+      const bankTxt = gBanked > 0 ? ` · <span style="color:#4ade80">+${gBanked}g banked</span>` : "";
       cmEl.classList.remove("hidden");
       cmEl.style.borderColor = cm.team === "Blue" ? "#38bdf8" : "#f87171";
-      cmEl.innerHTML = `⚡ CROSS-MAP TRADE: <strong style="color:${cm.team === "Blue" ? "#7dd3fc" : "#fca5a5"}">${cm.team.toUpperCase()} ${cm.role} (${cm.heroName})</strong> cracking <strong>${cm.laneName} Turret (${cm.turretHpPct}% HP · +35% Split Siege)</strong> during ${cm.objName}!`;
+      cmEl.innerHTML = `⚡ CROSS-MAP TRADE: <strong style="color:${cm.team === "Blue" ? "#7dd3fc" : "#fca5a5"}">${cm.team.toUpperCase()} ${cm.role} (${cm.heroName})</strong> pushing <strong>${cm.laneName} T (${cm.turretHpPct}% HP · +28% Siege)</strong>${bankTxt} during ${cm.objName}!`;
     } else {
       cmEl.classList.add("hidden");
     }
@@ -12200,10 +12407,10 @@ function syncMobaHud() {
           onmouseenter="showChampTooltip(event, '${h.champ.id}', null, mobaState?.heroes.find(x => x.id === '${h.id}'))"
           onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">
           <div style="display:flex;align-items:center;gap:4px">
-            <img src="${getChampPortrait(h.champ)}" alt="" style="width:22px;height:22px;object-fit:cover;border:1px solid ${th.hex};flex-shrink:0" />
+            <img src="${getChampPortrait(h.champ)}" alt="" style="width:22px;height:22px;object-fit:cover;border:1px solid ${h.isPocket ? "#fde047" : th.hex};flex-shrink:0" />
             <div style="min-width:0;flex:1">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:2px">
-                <span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${isFocus ? "#fde047" : "var(--bone)"}">${isFocus ? "⭐" : isIgl ? "🎙️" : th.icon}${h.role} L${h.lvl}</span>
+                <span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${isFocus ? "#fde047" : "var(--bone)"}">${isFocus ? "⭐" : isIgl ? "🎙️" : th.icon}${h.role} L${h.lvl}${h.isPocket ? ` <span style="color:#fde047" title="★ ${h.playerName}'s Pocket Pick (+8% Power)">★</span>` : ""}</span>
                 <span style="font-size:8.5px;color:${h.spike.col};font-weight:800">${h.spike.tag.split(" ")[0]}</span>
               </div>
               <div style="font-size:9px;color:#facc15;white-space:nowrap">${h.kills}/${h.deaths}/${h.assists} · ${h.cs}cs</div>
@@ -12302,8 +12509,8 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 2d. Major Teamfight Spotlight Ring & Active Autonomous IGL Collapse Reticle!
-  if (st.majorFight) {
+  // 2d. Major Teamfight Spotlight Ring & Active Autonomous IGL Collapse Reticle! (Hidden in Pit Cam where screen-space Boss HUD owns the frame)
+  if (st.majorFight && camZ <= 1.35) {
     ctx.save();
     ctx.strokeStyle = "rgba(250, 204, 21, 0.58)";
     ctx.fillStyle = "rgba(250, 204, 21, 0.08)";
@@ -12344,12 +12551,35 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 4. River Objective Pit & Escalating Boss (With Cleave Telegraph Ring & Segmented HP Bar!)
+  // 4. River Objective Pit & Escalating Boss (Engraved Sanctum Pit Arena Stage when Focused + Cleave Telegraph!)
   ctx.save();
+  if (camZ > 1.30) {
+    // Hades-Style Mid-Map Sanctum Boss Arena Floor & Engraved Brass Compass Ring!
+    const arenaGrad = ctx.createRadialGradient(MOBA_PIT.x, MOBA_PIT.y, 16, MOBA_PIT.x, MOBA_PIT.y, 132);
+    arenaGrad.addColorStop(0, st.boss ? "rgba(22, 12, 28, 0.54)" : "rgba(12, 16, 26, 0.42)");
+    arenaGrad.addColorStop(0.72, "rgba(10, 14, 22, 0.28)");
+    arenaGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = arenaGrad;
+    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 136, 108, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(200, 164, 93, 0.34)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 118, 92, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = st.boss ? `${st.boss.color}66` : "rgba(200, 164, 93, 0.22)"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 72, 56, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // 8 Brass Compass Ticks around Pit Perimeter
+    for (let k = 0; k < 8; k++) {
+      const a = (Math.PI / 4) * k;
+      ctx.strokeStyle = "rgba(234, 208, 140, 0.38)"; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(MOBA_PIT.x + Math.cos(a) * 112, MOBA_PIT.y + Math.sin(a) * 87);
+      ctx.lineTo(MOBA_PIT.x + Math.cos(a) * 124, MOBA_PIT.y + Math.sin(a) * 97);
+      ctx.stroke();
+    }
+  }
   ctx.strokeStyle = st.boss ? st.boss.color : "rgba(250, 204, 21, 0.35)";
-  ctx.lineWidth = st.boss ? 2.8 : 1.5;
+  ctx.lineWidth = st.boss ? 2.4 : 1.5;
   ctx.setLineDash([6, 5]);
-  ctx.beginPath(); ctx.arc(MOBA_PIT.x, MOBA_PIT.y, 38, tNow * 0.4, tNow * 0.4 + Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(MOBA_PIT.x, MOBA_PIT.y, 36, tNow * 0.4, tNow * 0.4 + Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
   if (st.boss) {
     const b = st.boss;
@@ -12361,10 +12591,19 @@ function renderMobaCanvas() {
       ctx.beginPath(); ctx.arc(b.x, b.y, 32 + teleP * 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     const pulse = 22 + Math.sin(tNow * 5) * 2.5;
-    ctx.fillStyle = "rgba(15, 10, 22, 0.92)";
-    ctx.beginPath(); ctx.arc(b.x, b.y, pulse, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.stroke();
-    ctx.font = "17px sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.icon, b.x, b.y + 6);
+    if (camZ > 1.45 && b.id === "KilnHerald" && IMG_CACHE.spr_ram && IMG_CACHE.spr_ram.complete && IMG_CACHE.spr_ram.naturalWidth > 0) {
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.beginPath(); ctx.ellipse(b.x, b.y + 12, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(IMG_CACHE.spr_ram, b.x - 32, b.y - 36, 64, 52);
+    } else {
+      const bGlow = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, pulse + 16);
+      bGlow.addColorStop(0, `${b.color}88`); bGlow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = bGlow; ctx.beginPath(); ctx.arc(b.x, b.y, pulse + 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(15, 10, 22, 0.94)";
+      ctx.beginPath(); ctx.arc(b.x, b.y, pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = b.color; ctx.lineWidth = 2.8; ctx.stroke();
+      ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.icon, b.x, b.y + 6);
+    }
     if (camZ < 1.35) {
       const bp = Math.max(0, b.hp / b.maxHp);
       ctx.fillStyle = "#090b10"; ctx.fillRect(b.x - 36, b.y - 34, 72, 7);
@@ -12401,12 +12640,13 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 6. 12 Lane Turrets (Crystal Obelisks + League Red Aggro Range!)
+  // 6. 12 Lane Turrets (Hand-Inked Hades Crystal Obelisk Sprites + Glowing Team Core + League Aggro Range!)
+  const turSpr = IMG_CACHE.spr_turret;
   st.turrets.forEach(t => {
     if (t.hp <= 0) {
       ctx.save();
-      ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
-      ctx.beginPath(); ctx.arc(t.x, t.y, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.beginPath(); ctx.ellipse(t.x, t.y + 4, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.restore();
       return;
@@ -12419,44 +12659,96 @@ function renderMobaCanvas() {
       ctx.lineWidth = t.targetPos.isHero ? 2.0 : 1.1;
       ctx.beginPath(); ctx.arc(t.x, t.y, 88, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.fillStyle = "#0c101a"; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(t.x, t.y - 11); ctx.lineTo(t.x + 10, t.y); ctx.lineTo(t.x, t.y + 11); ctx.lineTo(t.x - 10, t.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Ground shadow & stone plinth base ring
+    ctx.fillStyle = "rgba(0,0,0,0.50)";
+    ctx.beginPath(); ctx.ellipse(t.x, t.y + 7, 15, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(t.x, t.y + 7, 15.5, 6.4, 0, 0, Math.PI * 2); ctx.stroke();
+    // Pulsing Team Crystal Core Glow
+    const glowR = 16 + Math.sin(tNow * 4.5 + t.x) * 3;
+    const tg = ctx.createRadialGradient(t.x, t.y - 22, 2, t.x, t.y - 22, glowR);
+    tg.addColorStop(0, t.targetPos?.isHero ? "rgba(255, 46, 85, 0.72)" : (t.team === "Blue" ? "rgba(56, 189, 248, 0.55)" : "rgba(239, 68, 68, 0.55)"));
+    tg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(t.x, t.y - 22, glowR, 0, Math.PI * 2); ctx.fill();
+    if (turSpr && turSpr.complete && turSpr.naturalWidth > 0) {
+      ctx.drawImage(turSpr, t.x - 16, t.y - 38, 32, 46);
+    } else {
+      ctx.fillStyle = "#0c101a"; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(t.x, t.y - 24); ctx.lineTo(t.x + 10, t.y + 4); ctx.lineTo(t.x - 10, t.y + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // Crisp crystal jewel beacon on obelisk crown
     ctx.fillStyle = t.targetPos?.isHero ? "#ff2e55" : col;
-    ctx.beginPath(); ctx.arc(t.x, t.y, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#090b10"; ctx.fillRect(t.x - 17, t.y - 18, 34, 4.5);
-    ctx.fillStyle = col; ctx.fillRect(t.x - 16, t.y - 17, 32 * pct, 2.5);
-    // 3-Plate Gold Dividers on Outer Turrets before 09:00!
-    if (t.tier === 1 && t.plates > 0 && st.matchSec < 540) {
+    ctx.beginPath(); ctx.arc(t.x, t.y - 24, 3.6, 0, Math.PI * 2); ctx.fill();
+    // Turret HP & 3-Plate Gold Dividers above Obelisk
+    const barY = t.y - 43;
+    ctx.fillStyle = "#090b10"; ctx.fillRect(t.x - 18, barY, 36, 5);
+    ctx.fillStyle = col; ctx.fillRect(t.x - 17, barY + 1, 34 * pct, 3);
+    if (t.tier === 1 && t.plates > 0 && st.matchSec < 600) {
       ctx.fillStyle = "#fde047";
-      ctx.fillRect(t.x - 5.5, t.y - 18, 1.3, 4.5);
-      ctx.fillRect(t.x + 5.0, t.y - 18, 1.3, 4.5);
+      ctx.fillRect(t.x - 6, barY, 1.4, 5);
+      ctx.fillRect(t.x + 5, barY, 1.4, 5);
     }
     ctx.restore();
   });
 
-  // 7. Minions (Distinguishing Melee, Caster, Cannon & Super Minions!) + Marching Kiln Heralds!
+  // 7. Animated Mini-Soldier Minions (Footmen, Arcane Casters & Brass Siege Rams — Zero Flat Dots!) + Hades Ram Heralds!
   st.minions.forEach(m => {
     ctx.save();
-    ctx.fillStyle = m.team === "Blue" ? (m.isSuper ? "#fde047" : m.buffed ? "#7dd3fc" : "#38bdf8") : (m.isSuper ? "#fde047" : m.buffed ? "#fda4af" : "#ef4444");
-    ctx.strokeStyle = m.team === "Blue" ? "#0369a1" : "#991b1b"; ctx.lineWidth = 1.4;
-    const rad = m.isSuper ? 6.5 : m.isCannon ? 5.4 : (m.isCaster ? 3.2 : 4.0);
+    const dir = m.team === "Blue" ? 1 : -1;
+    const bob = Math.abs(Math.sin(tNow * 8.5 + (m.x + m.y) * 0.08)) * -1.8;
+    const fillCol = m.team === "Blue" ? (m.isSuper ? "#fde047" : m.buffed ? "#7dd3fc" : "#38bdf8") : (m.isSuper ? "#fde047" : m.buffed ? "#fda4af" : "#ef4444");
+    const trimCol = m.team === "Blue" ? "#0c4a6e" : "#7f1d1d";
+    // Tiny elliptical foot shadow
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.isCannon || m.isSuper ? 7.5 : 4.8, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(m.x, m.y + bob);
     if (m.isCannon || m.isSuper) {
-      ctx.beginPath(); ctx.rect(m.x - rad, m.y - rad, rad * 2, rad * 2); ctx.fill(); ctx.stroke();
+      // Brass Wheeled Siege Carriage / Super Golem
+      ctx.fillStyle = "#1e1b26"; ctx.strokeStyle = fillCol; ctx.lineWidth = 1.6;
+      ctx.fillRect(-6.5, -6, 13, 8); ctx.strokeRect(-6.5, -6, 13, 8);
+      ctx.fillStyle = fillCol;
+      ctx.fillRect(dir > 0 ? 4 : -9, -4.5, 5, 3); // Siege cannon barrel
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath(); ctx.arc(-4, 2.5, 2.2, 0, Math.PI * 2); ctx.arc(4, 2.5, 2.2, 0, Math.PI * 2); ctx.fill();
+    } else if (m.isCaster) {
+      // Hooded Arcane Caster Acolyte + Floating Orb Staff
+      ctx.fillStyle = fillCol; ctx.strokeStyle = trimCol; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(4.2, 3); ctx.lineTo(-4.2, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.arc(dir * 4.5, -5.5, 1.8, 0, Math.PI * 2); ctx.fill();
     } else {
-      ctx.beginPath(); ctx.arc(m.x, m.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Armored Melee Shield-Footman + Tilted Spear
+      ctx.fillStyle = fillCol; ctx.strokeStyle = trimCol; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(-3.6, -5.5, 7.2, 8.2, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.arc(0, -7.2, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(dir * 3.5, 1); ctx.lineTo(dir * 6.5, -8.5); ctx.stroke();
     }
     ctx.restore();
   });
   st.heralds.forEach(hr => {
     ctx.save();
     const col = hr.team === "Blue" ? "#38bdf8" : "#ef4444";
-    ctx.fillStyle = "rgba(249, 115, 22, 0.25)";
-    ctx.beginPath(); ctx.arc(hr.x, hr.y, 19, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#16111e"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.arc(hr.x, hr.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("🐏", hr.x, hr.y + 5);
-    ctx.fillStyle = "#090b10"; ctx.fillRect(hr.x - 18, hr.y - 22, 36, 5);
-    ctx.fillStyle = col; ctx.fillRect(hr.x - 17, hr.y - 21, 34 * clamp(hr.hp / hr.maxHp, 0, 1), 3);
+    const dir = hr.team === "Blue" ? 1 : -1;
+    const hBob = Math.abs(Math.sin(tNow * 7.5)) * -2.5;
+    ctx.fillStyle = "rgba(0,0,0,0.52)";
+    ctx.beginPath(); ctx.ellipse(hr.x, hr.y + 8, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.ellipse(hr.x, hr.y + 8, 20, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
+    if (IMG_CACHE.spr_ram && IMG_CACHE.spr_ram.complete && IMG_CACHE.spr_ram.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(hr.x, hr.y + 8 + hBob);
+      ctx.scale(dir, 1);
+      ctx.drawImage(IMG_CACHE.spr_ram, -24, -36, 48, 40);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#16111e"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(hr.x, hr.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("🐏", hr.x, hr.y + 5);
+    }
+    ctx.fillStyle = "#090b10"; ctx.fillRect(hr.x - 20, hr.y - 34, 40, 5.5);
+    ctx.fillStyle = col; ctx.fillRect(hr.x - 19, hr.y - 33, 38 * clamp(hr.hp / hr.maxHp, 0, 1), 3.5);
     ctx.restore();
   });
 
@@ -12583,9 +12875,8 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 9. 10 Champions with Dash Trails, Homeguard Slipstream, Cast-Lunge, Facing Chevron, Shield Bubbles, CC Rings & Focused Spell Cast Pills
-  st.heroes.forEach(h => {
-    if (h.respawn > 0) return;
+  // 9. 10 Champions (Depth-Sorted Full-Body Hades Models in Focused Pit Cam, Crisp Portrait Tokens on Full-Map Overview)
+  st.heroes.filter(h => h.respawn <= 0).sort((a, b) => a.y - b.y).forEach(h => {
     const teamCol = h.team === "Blue" ? "#38bdf8" : "#f87171";
     const styleCol = (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Blue).hex;
     const isFocus = h.team === "Blue" && st.blueFocusIdx === h.idx;
@@ -12594,13 +12885,31 @@ function renderMobaCanvas() {
     const r = 14;
     const hx = h.x + (h.lungeX || 0);
     const hy = h.y + (h.lungeY || 0);
+    const spr = IMG_CACHE["spr_" + h.champ.sprite];
+    const hasSpr = !!(spr && spr.complete && spr.naturalWidth > 0);
+    const zoomT = clamp((camZ - 1.0) / 1.25, 0, 1);
+    const sprW = 36 + zoomT * 10; // 36px full-map -> 46px in 2.25x Pit Cam
+    const sprH = 38 + zoomT * 10; // 38px full-map -> 48px in 2.25x Pit Cam
+    const footY = hy + 7;
+    const isMoving = Math.hypot(h.vx || 0, h.vy || 0) > 10;
+    const walkBob = isMoving ? -Math.abs(Math.sin(h.walkPhase || 0)) * (2.2 + zoomT * 1.3) : Math.sin(h.walkPhase || 0) * 0.55;
+    const walkTilt = isMoving ? Math.sin(h.walkPhase || 0) * 0.055 : 0;
+    const rawFace = typeof h.smoothFace === "number" ? h.smoothFace : (Math.cos(h.aimAng || 0) < 0 ? -1 : 1);
+    const faceScale = Math.abs(rawFace) < 0.22 ? (rawFace >= 0 ? 0.22 : -0.22) : rawFace;
+    const faceSign = rawFace < 0 ? -1 : 1;
 
-    // Dash Afterimage Trail
+    // Smooth Silhouette Dash Afterimage Trail
     h.trail.forEach(tr => {
       ctx.save();
-      ctx.globalAlpha = clamp(tr.life * 1.8, 0, 0.45);
-      ctx.fillStyle = styleCol;
-      ctx.beginPath(); ctx.arc(tr.x, tr.y, r * 0.82, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = clamp(tr.life * 1.4, 0, 0.36);
+      if (hasSpr) {
+        ctx.translate(tr.x, tr.y + 7);
+        ctx.scale(faceSign, 1);
+        ctx.drawImage(spr, -sprW * 0.46, -sprH * 0.92, sprW * 0.92, sprH * 0.92);
+      } else {
+        ctx.fillStyle = styleCol;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, 10, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     });
 
@@ -12614,96 +12923,107 @@ function renderMobaCanvas() {
       ctx.lineTo(hx - Math.cos(va) * 28, hy - Math.sin(va) * 28);
       ctx.stroke();
     }
-    // Subtle Ground Shadow
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
-    ctx.beginPath(); ctx.ellipse(h.x, h.y + r - 1, r * 0.9, 5, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Active Shield Dome (White Disengage / Ults!)
-    if (h.shield > 0) {
-      ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.7;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-    // Autonomous IGL Engage Surge Aura!
-    if (engageSurge) {
-      ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 5.5 + Math.sin(tNow * 10) * 1.5, 0, Math.PI * 2); ctx.stroke();
-    }
-    // League [B] Recall Channel Progress Arc
-    if (h.recallChannel > 0) {
-      const prog = clamp(1 - (h.recallChannel / 2.4), 0, 1);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.32)"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 6.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 6.5, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
-    }
-    if (isFocus) {
-      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.arc(hx, hy, r + 6, tNow, tNow + Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    if (h.castFlash > 0) {
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 3.8, 0, Math.PI * 2); ctx.stroke();
+    if (hasSpr) {
+      // FULL-MAP & FOCUSED PIT CAM: SMOOTHLY WALKING FULL-BODY HADES CHAMPION MODEL!
+      const ringRx = 13.5 + zoomT * 2.5;
+      const ringRy = 5.4 + zoomT * 1.2;
+      // Soft ground shadow (subtly compresses on stride apex)
+      const shScale = 1 - Math.abs(walkBob) * 0.04;
+      ctx.fillStyle = "rgba(0,0,0,0.52)";
+      ctx.beginPath(); ctx.ellipse(hx, footY, ringRx * 0.92 * shScale, ringRy * 0.88 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+      // Crisp Blue/Red team base ring + inner color-theme ring
+      ctx.strokeStyle = teamCol; ctx.lineWidth = 1.9 + zoomT * 0.2;
+      ctx.beginPath(); ctx.ellipse(hx, footY, ringRx, ringRy, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = styleCol; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.ellipse(hx, footY, ringRx * 0.76, ringRy * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
+
+      if (engageSurge) {
+        ctx.strokeStyle = "#f97316"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(hx, footY, ringRx + 4.5 + Math.sin(tNow * 10) * 1.4, ringRy + 2.0, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (isFocus) {
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.ellipse(hx, footY, ringRx + 3.8, ringRy + 1.6, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (h.castFlash > 0) {
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(hx, footY, ringRx + 2.8, ringRy + 1.2, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (h.recallChannel > 0) {
+        const prog = clamp(1 - (h.recallChannel / 2.4), 0, 1);
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(hx, footY, ringRx + 3.2, ringRy + 1.4, 0, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
+      }
+
+      // Subtle Color-Theme Rim Aura behind torso
+      const torsoY = footY - sprH * 0.48;
+      const rim = ctx.createRadialGradient(hx, torsoY, 2, hx, torsoY, sprW * 0.56);
+      rim.addColorStop(0, styleCol + "36");
+      rim.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rim;
+      ctx.beginPath(); ctx.arc(hx, torsoY, sprW * 0.56, 0, Math.PI * 2); ctx.fill();
+
+      // Draw Full-Body Hades Sprite with smooth stride bob, 2.5D card-turn facing & cast forward tilt!
+      const castTilt = h.castFlash > 0 ? faceSign * 0.12 : walkTilt;
+      ctx.save();
+      ctx.translate(hx, footY + walkBob);
+      ctx.rotate(castTilt);
+      ctx.scale(faceScale, 1);
+      ctx.drawImage(spr, -sprW * 0.5, -sprH, sprW, sprH);
+      if (h.hitFlash > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(255,255,255,0.34)";
+        ctx.beginPath(); ctx.ellipse(0, -sprH * 0.48, sprW * 0.30, sprH * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // Active Shield Dome over torso
+      if (h.shield > 0) {
+        ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+        ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(hx, torsoY, sprW * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // Red/Blue Jungle Buff Orbiting Orbs
+      if (h.buffRed > 0) {
+        ctx.fillStyle = "#f87171";
+        ctx.beginPath(); ctx.arc(hx + Math.cos(tNow * 3.5) * (ringRx + 2), footY + Math.sin(tNow * 3.5) * ringRy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      if (h.buffBlue > 0) {
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath(); ctx.arc(hx + Math.cos(tNow * 3.5 + Math.PI) * (ringRx + 2), footY + Math.sin(tNow * 3.5 + Math.PI) * ringRy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // CC Status Rings (Stunned / Rooted)
+      if (h.stunTimer > 0) {
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(hx, footY - sprH + 2, 10, 3.2, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (h.rootTimer > 0) {
+        ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(hx, footY, ringRx + 1.5, ringRy + 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else {
+      // Fallback Portrait Token if sprite still loading
+      ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.closePath();
+      ctx.fillStyle = "#090b10"; ctx.fill();
+      ctx.strokeStyle = teamCol; ctx.lineWidth = 2.6; ctx.stroke();
     }
 
-    // Crisp Directional Facing Chevron on outer ring (shows kiting, CS step-up & flank direction!)
-    if (typeof h.aimAng === "number") {
-      const fa = h.aimAng;
-      const tipX = hx + Math.cos(fa) * (r + 5.2), tipY = hy + Math.sin(fa) * (r + 5.2);
-      const b1X = hx + Math.cos(fa - 0.30) * (r + 1.0), b1Y = hy + Math.sin(fa - 0.30) * (r + 1.0);
-      const b2X = hx + Math.cos(fa + 0.30) * (r + 1.0), b2Y = hy + Math.sin(fa + 0.30) * (r + 1.0);
-      ctx.fillStyle = h.laneStance === "TRADE" || h.laneStance === "GANK" ? "#fde047" : teamCol;
-      ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(b1X, b1Y); ctx.lineTo(b2X, b2Y); ctx.closePath(); ctx.fill();
-    }
-
-    // Portrait Token
-    ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.closePath();
-    ctx.fillStyle = "#090b10"; ctx.fill();
-    ctx.save(); ctx.clip();
-    const pImg = IMG_CACHE["port_" + h.champ.id] || IMG_CACHE["port_" + h.champ.sprite] || IMG_CACHE.port_dwarf;
-    if (pImg && pImg.complete && pImg.naturalWidth > 0) ctx.drawImage(pImg, hx - r, hy - r, r * 2, r * 2);
-    if (h.hitFlash > 0) { ctx.fillStyle = "rgba(255,255,255,0.42)"; ctx.fillRect(hx - r, hy - r, r * 2, r * 2); }
-    ctx.restore();
-
-    ctx.strokeStyle = teamCol; ctx.lineWidth = 2.8;
-    ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = styleCol; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(hx, hy, r - 2.3, 0, Math.PI * 2); ctx.stroke();
-
-    // Red/Blue Jungle Buff Orbiting Orbs!
-    if (h.buffRed > 0) {
-      ctx.fillStyle = "#f87171";
-      ctx.beginPath(); ctx.arc(hx + Math.cos(tNow * 3.5) * (r + 3), hy + Math.sin(tNow * 3.5) * (r + 3), 2.8, 0, Math.PI * 2); ctx.fill();
-    }
-    if (h.buffBlue > 0) {
-      ctx.fillStyle = "#60a5fa";
-      ctx.beginPath(); ctx.arc(hx + Math.cos(tNow * 3.5 + Math.PI) * (r + 3), hy + Math.sin(tNow * 3.5 + Math.PI) * (r + 3), 2.8, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // CC Status Rings (Stunned / Rooted)
-    if (h.stunTimer > 0) {
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.ellipse(hx, hy - r - 3, 10, 3.5, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (h.rootTimer > 0) {
-      ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(hx, hy, r + 2, 0, Math.PI * 2); ctx.stroke();
-    }
-
-    // HP, Shield & Ult Bars
+    // HP, Shield & Ult Bars cleanly above full-body sprite head
+    const barY = hasSpr ? (footY - sprH - 9) : (hy - 24);
     const hpPct = clamp(h.hp / h.maxHp, 0, 1);
     const shPct = clamp(h.shield / h.maxHp, 0, 0.5);
-    ctx.fillStyle = "rgba(5,7,12,0.94)"; ctx.fillRect(hx - 17, hy - 24, 34, 6.5);
-    ctx.fillStyle = h.team === "Blue" ? "#38bdf8" : "#ef4444"; ctx.fillRect(hx - 16, hy - 23, 32 * hpPct, 3.2);
-    if (shPct > 0) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx - 16 + 32 * Math.min(hpPct, 1 - shPct), hy - 23, 32 * shPct, 3.2); }
-    ctx.fillStyle = h.charge >= 100 ? "#fde047" : "#a855f7"; ctx.fillRect(hx - 16, hy - 19, 32 * (h.charge / 100), 1.6);
+    ctx.fillStyle = "rgba(5,7,12,0.94)"; ctx.fillRect(hx - 17, barY, 34, 6.5);
+    ctx.fillStyle = h.team === "Blue" ? "#38bdf8" : "#ef4444"; ctx.fillRect(hx - 16, barY + 1, 32 * hpPct, 3.2);
+    if (shPct > 0) { ctx.fillStyle = "#fef08a"; ctx.fillRect(hx - 16 + 32 * Math.min(hpPct, 1 - shPct), barY + 1, 32 * shPct, 3.2); }
+    ctx.fillStyle = h.charge >= 100 ? "#fde047" : "#a855f7"; ctx.fillRect(hx - 16, barY + 5, 32 * (h.charge / 100), 1.6);
 
-    // Focused Pit Cam Spell Cast Callout Pill (Crisp Ability Name visible while casting in focused view!)
-    if (camZ > 1.30 && h.castLabelTimer > 0 && h.castLabel) {
+    // Spell Cast Callout Pill (Always visible for Ults; visible for ALL active abilities when zoomed into Focused Pit Cam!)
+    if (h.castLabelTimer > 0 && h.castLabel && (camZ > 1.30 || h.castLabel.startsWith("★"))) {
       ctx.save();
-      ctx.font = "900 7px sans-serif";
-      const lblW = Math.min(92, ctx.measureText(h.castLabel).width + 10);
-      const px = hx - lblW * 0.5, py = hy - 37;
+      ctx.font = camZ > 1.30 ? "900 7px sans-serif" : "900 8px sans-serif";
+      const lblW = Math.min(96, ctx.measureText(h.castLabel).width + 10);
+      const px = hx - lblW * 0.5, py = barY - 13;
       ctx.fillStyle = "rgba(8, 10, 18, 0.92)";
       ctx.strokeStyle = h.castLabel.startsWith("★") ? "#fde047" : styleCol;
       ctx.lineWidth = 1.1;
@@ -12716,7 +13036,8 @@ function renderMobaCanvas() {
     }
 
     ctx.fillStyle = h.recallChannel > 0 ? "#38bdf8" : (h.stunTimer > 0 || h.laneStance === "TRADE" || h.laneStance === "GANK" ? "#fde047" : h.disengaging ? "#fde047" : "#f8fafc");
-    ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center";
+    ctx.font = camZ > 1.35 ? "900 7.5px sans-serif" : "900 8px sans-serif";
+    ctx.textAlign = "center";
     const statusIcon = h.recallChannel > 0 ? " [B]"
       : h.stunTimer > 0 ? " 💫"
       : h.rootTimer > 0 ? " ⛓"
@@ -12726,7 +13047,11 @@ function renderMobaCanvas() {
       : h.laneStance === "SPLIT" ? " ⚡SPLIT"
       : h.laneStance === "TRADE" ? " ⚔"
       : h.laneStance === "PUSH" ? " 🌊" : "";
-    ctx.fillText(`${isFocus ? "⭐" : ""}${h.role} L${h.lvl}${statusIcon}`, hx, hy + 23);
+    const tagTxt = `${isFocus ? "⭐" : ""}${h.role} L${h.lvl}${statusIcon}`;
+    const tagY = footY + 11;
+    ctx.strokeStyle = "rgba(4,6,12,0.92)"; ctx.lineWidth = 2.4;
+    ctx.strokeText(tagTxt, hx, tagY);
+    ctx.fillText(tagTxt, hx, tagY);
     ctx.restore();
   });
 
@@ -12745,7 +13070,7 @@ function renderMobaCanvas() {
   // Close World-Space Camera Transform!
   ctx.restore();
 
-  // 11. SCREEN-SPACE FOCUSED OBJECTIVE PIT CAM BROADCAST HUD + LIVE CROSS-MAP MINIMAP INSET!
+  // 11. SCREEN-SPACE FOCUSED OBJECTIVE PIT CAM BROADCAST HUD + CROSS-MAP TRADEOFF LEDGER + RADAR!
   if (camZ > 1.18) {
     const hudAlpha = clamp((camZ - 1.18) / 0.55, 0, 1);
     ctx.save();
@@ -12788,9 +13113,61 @@ function renderMobaCanvas() {
       ctx.fillText("⚡SMITE", smiteX, by + bh + 10);
     }
 
-    // Bottom-Right Live Cross-Map Picture-in-Picture Minimap (Shows ALL 3 lanes + Split-Pushers during Pit Clash!)
+    // Bottom-Left Live Play-by-Play Shoutcaster Bar (Clear of both #moba-crossmap-pill and Bottom-Right Radar!)
+    const castLine = (st.pitCastTimer > 0 && st.pitCastLine)
+      ? st.pitCastLine
+      : (st.boss ? `Teams maneuvering around ${st.boss.name} — watching frontline engage & SMITE window!` : "");
+    if (castLine) {
+      const hasCm = !!(st.crossMapTrade && st.crossMapTrade.timer > 0) || !!(st.objLedger && st.objLedger.verdictTimer > 0);
+      const castX = 12, castH = 26;
+      const castY = hasCm ? (h - 74) : (h - 38);
+      const castW = Math.min(640, w - 252);
+      ctx.fillStyle = "rgba(8, 10, 18, 0.92)";
+      ctx.fillRect(castX, castY, castW, castH);
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.45)"; ctx.lineWidth = 1.2;
+      ctx.strokeRect(castX, castY, castW, castH);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(castX, castY, 4, castH);
+      ctx.fillStyle = "#fde047"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("🎙️ CASTER:", castX + 10, castY + 16.5);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "700 10.5px sans-serif";
+      const maxChars = Math.max(40, Math.floor((castW - 92) / 5.9));
+      const shown = castLine.length > maxChars ? (castLine.slice(0, maxChars - 1) + "…") : castLine;
+      ctx.fillText(shown, castX + 82, castY + 16.5);
+    }
+
+    // Bottom-Right Live Cross-Map Picture-in-Picture Minimap + Stacked Live Cross-Map Tradeoff Ledger!
     const mmW = 212, mmH = 120, mmX = w - mmW - 12, mmY = h - mmH - 12;
     const sx = mmW / w, sy = mmH / h;
+
+    // Stacked Live Cross-Map Tradeoff Ledger Card right above the Radar (Always visible during Pit Cam!)
+    if (st.objLedger) {
+      const L = st.objLedger;
+      const hasSplit = !!L.crossTeam;
+      const cardH = 50, cardY = mmY - 17 - cardH - 6;
+      ctx.fillStyle = "rgba(8, 11, 20, 0.94)";
+      ctx.fillRect(mmX - 3, cardY, mmW + 6, cardH);
+      ctx.strokeStyle = hasSplit ? "#facc15" : "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = hasSplit ? 1.8 : 1.1;
+      ctx.strokeRect(mmX - 3, cardY, mmW + 6, cardH);
+      ctx.fillStyle = hasSplit ? "#fde047" : "#94a3b8";
+      ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(hasSplit ? "⚖ LIVE CROSS-MAP TRADEOFF" : "⚖ OBJECTIVE COMMITMENT", mmX + 3, cardY + 12);
+      // Row 1: Pit commitment
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "800 9px sans-serif";
+      ctx.fillText(`${L.objIcon} PIT: BLUE ${L.pitBlue}v${L.pitRed} RED`, mmX + 3, cardY + 27);
+      // Row 2: Opposite-Side Split / Trade Value
+      if (hasSplit) {
+        ctx.fillStyle = L.crossTeam === "Blue" ? "#7dd3fc" : "#fca5a5";
+        ctx.font = "900 9px sans-serif";
+        const gTxt = L.crossGold > 0 ? ` · +${L.crossGold}g` : " · +28% SIEGE";
+        ctx.fillText(`⚡ ${L.crossTeam.toUpperCase()} ${L.crossRole} → ${L.crossLane} (${L.turretHpPct}%${gTxt})`, mmX + 3, cardY + 42);
+      } else {
+        ctx.fillStyle = "#94a3b8"; ctx.font = "700 8.5px sans-serif";
+        ctx.fillText("Full team commitment — no side split", mmX + 3, cardY + 42);
+      }
+    }
+
     ctx.fillStyle = "rgba(6, 8, 14, 0.94)";
     ctx.fillRect(mmX - 3, mmY - 17, mmW + 6, mmH + 20);
     ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
@@ -12828,15 +13205,38 @@ function renderMobaCanvas() {
     const vw = (w / camZ) * sx, vh = (h / camZ) * sy;
     ctx.strokeStyle = "rgba(250, 204, 21, 0.90)"; ctx.lineWidth = 1.4;
     ctx.strokeRect(mmX + MOBA_PIT.x * sx - vw * 0.5, mmY + MOBA_PIT.y * sy - vh * 0.5, vw, vh);
-    // Pulsing Gold Cross-Map Split-Push Beacon on Minimap!
+    // Pulsing Gold Pit-to-Side Cross-Map Trade Vector + Beacon on Minimap!
     if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
+      const pitMx = mmX + MOBA_PIT.x * sx, pitMy = mmY + MOBA_PIT.y * sy;
       const cmx = mmX + st.crossMapTrade.x * sx, cmy = mmY + st.crossMapTrade.y * sy;
-      const cmR = 6 + Math.sin(tNow * 10) * 3;
-      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
+      ctx.save();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.85)"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(pitMx, pitMy); ctx.lineTo(cmx, cmy); ctx.stroke();
+      ctx.setLineDash([]);
+      const cmR = 6.5 + Math.sin(tNow * 10) * 2.8;
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.0;
       ctx.beginPath(); ctx.arc(cmx, cmy, cmR, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#fde047"; ctx.font = "900 8px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("⚡SPLIT", cmx, cmy - cmR - 2);
+      ctx.fillText(`⚡${st.crossMapTrade.laneName} ${st.crossMapTrade.turretHpPct}%`, cmx, cmy - cmR - 2);
+      ctx.restore();
     }
+    ctx.restore();
+  } else if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
+    // FULL-MAP OVERVIEW: Make active Cross-Map Tradeoff visually unmistakable with Pit-to-Turret Trade Vector!
+    const cm = st.crossMapTrade;
+    ctx.save();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(MOBA_PIT.x, MOBA_PIT.y); ctx.lineTo(cm.x, cm.y); ctx.stroke();
+    ctx.setLineDash([]);
+    const pR = 26 + Math.sin(tNow * 8) * 5;
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(cm.x, cm.y, pR, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "rgba(8, 10, 18, 0.90)";
+    ctx.fillRect(cm.x - 62, cm.y - pR - 18, 124, 15);
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.2;
+    ctx.strokeRect(cm.x - 62, cm.y - pR - 18, 124, 15);
+    ctx.fillStyle = "#fde047"; ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`⚡ CROSS-MAP (${cm.turretHpPct}% HP)`, cm.x, cm.y - pR - 7.5);
     ctx.restore();
   }
 }
