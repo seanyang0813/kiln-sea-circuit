@@ -3437,14 +3437,14 @@ function computeCompMatchupWR(blueIds, redIds) {
   // 2. Patch Power / Meta Tier & Hot-Spot Edge
   const pg = state.match?.pregame || null;
   const hotList = (pg?.twistId === "EmpoweredSpot" && Array.isArray(pg.twistHotIds)) ? pg.twistHotIds : [];
-  const bPatch = bChamps.reduce((s, c) => s + getChampPatchWR(c) + (hotList.includes(c.id) ? 3.0 : 0), 0) / bChamps.length;
-  const rPatch = rChamps.reduce((s, c) => s + getChampPatchWR(c) + (hotList.includes(c.id) ? 3.0 : 0), 0) / rChamps.length;
+  const bPatch = bChamps.reduce((s, c) => s + getChampPatchWR(c) + (hotList.includes(c.id) ? 2.6 : 0), 0) / bChamps.length;
+  const rPatch = rChamps.reduce((s, c) => s + getChampPatchWR(c) + (hotList.includes(c.id) ? 2.6 : 0), 0) / rChamps.length;
   const patchEdge = (bPatch - rPatch) * 0.72;
-  // 3. Hook Combo & Comp Identity Edge (2x during ResonanceDraft!)
+  // 3. Hook Combo & Comp Identity Edge (1.6x during ResonanceDraft!)
   const bProf = computeTeamProfile(blueIds, "Blue");
   const rProf = computeTeamProfile(redIds, "Red");
-  const resMult = pg?.twistId === "ResonanceDraft" ? 2.0 : 1.0;
-  const comboEdge = (bProf.combos.length - rProf.combos.length) * 1.9 * resMult;
+  const resMult = pg?.twistId === "ResonanceDraft" ? 1.6 : 1.0;
+  const comboEdge = (bProf.combos.length - rProf.combos.length) * 1.65 * resMult;
   const blueId = computeCompIdentity(bChamps);
   const redId  = computeCompIdentity(rChamps);
   const idScore = id => (id.kind === "mono" || id.kind === "dual" ? 1.4 : id.kind === "prism" ? 0.9 : 0) * resMult;
@@ -4053,7 +4053,7 @@ const DRAFT_TWISTS = {
   },
   EmpoweredSpot: {
     id: "EmpoweredSpot", icon: "⚡", name: "Empowered Hot-Spot", color: "#facc15",
-    desc: "2 spotlighted champions gain +7% Crucible Surge combat power for THIS match — huge Pick/Ban priority!"
+    desc: "2 spotlighted champions gain +6% Crucible Surge combat power for THIS match — huge Pick/Ban priority!"
   },
   MasqueradeDraft: {
     id: "MasqueradeDraft", icon: "🎭", name: "Masquerade Draft", color: "#e879f9",
@@ -4069,7 +4069,7 @@ const DRAFT_TWISTS = {
   },
   ResonanceDraft: {
     id: "ResonanceDraft", icon: "🔗", name: "Resonance Surge", color: "#2ee6c4",
-    desc: "Team Comp Guild Passives & Hook Combos are amplified 2× for THIS match — reward cohesive drafting!"
+    desc: "Active Spell CDs tick 18% faster & mechanical Kit Combos (CC Snap, Buff Volley, Zone Shatter, Vengeance) trigger 35% more often!"
   }
 };
 const DRAFT_TWIST_KEYS = Object.keys(DRAFT_TWISTS);
@@ -4090,10 +4090,12 @@ function rollPregameConditions(seed, existingLocked = []) {
       twistLockedIds.push(pool.splice(pickI, 1)[0].id);
     }
   } else if (twistId === "EmpoweredSpot" && avail.length >= 6) {
-    const shPool = avail.filter(c => !!SHAPESHIFTER_STANCES[c.id]);
-    const purePool = avail.filter(c => !SHAPESHIFTER_STANCES[c.id]);
-    if (purePool.length) twistHotIds.push(purePool[Math.floor(rng() * purePool.length)].id);
-    if (shPool.length) twistHotIds.push(shPool[Math.floor(rng() * shPool.length)].id);
+    // Uniform random draw across all available champs (eliminates 3x Shapeshifter Hot-Spot selection bias!)
+    const pool = [...avail];
+    for (let k = 0; k < 2 && pool.length; k++) {
+      const pickI = Math.floor(rng() * pool.length);
+      twistHotIds.push(pool.splice(pickI, 1)[0].id);
+    }
   } else if (twistId === "SpotlightLane") {
     spotlightLane = Math.floor(rng() * 3);
   }
@@ -4116,14 +4118,14 @@ function formatDraftTwistSummary(pregame) {
   }
   if (pregame.twistId === "EmpoweredSpot" && pregame.twistHotIds?.length) {
     const nms = pregame.twistHotIds.map(id => (CHAMP_BY_ID[id]?.name || id).split(",")[0]).join(" & ");
-    return `${tw.icon} Hot-Spot (+7%): ${nms}`;
+    return `${tw.icon} Hot-Spot (+6%): ${nms}`;
   }
   if (pregame.twistId === "SpotlightLane") {
     return `${tw.icon} ${pregame.spotlightLaneName} Lane Spotlight (+35% Kill/Plate Gold)`;
   }
   if (pregame.twistId === "MasqueradeDraft") return `${tw.icon} Masquerade: Shapeshifters Alt-Stance 0% Tax`;
   if (pregame.twistId === "IroncladB1") return `${tw.icon} Ironclad B1/R1: First Pick +8% HP / +5% Dmg`;
-  if (pregame.twistId === "ResonanceDraft") return `${tw.icon} Resonance Surge: 2× Comp Guild & Hook Combos`;
+  if (pregame.twistId === "ResonanceDraft") return `${tw.icon} Resonance Surge: Fast Spell CDs & Kit-Combo Procs`;
   return `${tw.icon} ${tw.name}`;
 }
 
@@ -4670,7 +4672,7 @@ const COLOR_PREF_META = {
   Green:      { icon: "🌿", label: "Green Pref", color: "#86efac", bg: "#10351f", border: "#4ade80", desc: "+3% combat power on 🌿 Green Poke/Sustain picks (aligned with pockets)." },
   Blue:       { icon: "❄",  label: "Blue Pref",  color: "#7dd3fc", bg: "#0e314a", border: "#38bdf8", desc: "+3% combat power on ❄ Blue Zone/Control picks (aligned with pockets)." },
   Black:      { icon: "☠",  label: "Black Pref", color: "#e9d5ff", bg: "#311247", border: "#c084fc", desc: "+3% combat power on ☠ Black Pick/Lockdown picks (aligned with pockets)." },
-  Generalist: { icon: "🌈", label: "Generalist", color: "#fde68a", bg: "#2b2040", border: "#f59e0b", desc: "Flexible pro: +2% comfort on ANY color & halves the -2.5% Shapeshifter alt-stance tax to -1.25%!" }
+  Generalist: { icon: "🌈", label: "Generalist", color: "#fde68a", bg: "#2b2040", border: "#f59e0b", desc: "Flexible pro: +2% comfort on ANY color & halves the -2.8% Shapeshifter alt-stance tax to -1.4%!" }
 };
 function getPlayerColorPref(p) {
   if (p && p.colorPref && COLOR_PREF_META[p.colorPref]) return p.colorPref;
@@ -4684,7 +4686,7 @@ function renderColorPrefBadge(p) {
 }
 
 // LS / MTG-Inspired Dual-Color Shapeshifters (10 symmetric Flex chameleons: 2 base & 2 alt per color!)
-// LP-Optimal Balance Guardrail (66.8% Pure / 33.2% Shapeshifter Nash Mix): -1.0% base flex budget + -2.5% alt-stance tax (halved to -1.25% by 🌈 Generalists).
+// v11 Multi-Twist LP-Optimal Guardrail (50.00% B1/R5 parity across all 6 Draft Twists): -1.2% base flex budget + -2.8% alt-stance tax (-1.4% Generalists, 0% Masquerade).
 const SHAPESHIFTER_STANCES = {
   ser_bram:       { alt: "Blue",  primaryDesc: "Gate Peel & Protect Carry",      altDesc: "Fissure Zone-Lock Anchor" },
   gale_scribe:    { alt: "Green", primaryDesc: "Gale Peel & Disengage",          altDesc: "Long-Range Wind Siege Poke" },
@@ -5277,7 +5279,7 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
     : "";
   const isHotSpot = !!(state.match?.pregame?.twistId === "EmpoweredSpot" && (state.match.pregame.twistHotIds || []).includes(c.id));
   const hotSpotHtml = isHotSpot
-    ? `<div class="qol-kit-row" style="border-left-color:#facc15;background:rgba(82,56,8,0.60)"><strong style="color:#fde047">⚡ MATCH HOT-SPOT SURGE (+7% COMBAT POWER):</strong><br/><span class="sub" style="font-size:10px;color:#fef9c3">Featured spotlight champion for THIS match — huge pick/ban priority!</span></div>`
+    ? `<div class="qol-kit-row" style="border-left-color:#facc15;background:rgba(82,56,8,0.60)"><strong style="color:#fde047">⚡ MATCH HOT-SPOT SURGE (+6% COMBAT POWER):</strong><br/><span class="sub" style="font-size:10px;color:#fef9c3">Featured spotlight champion for THIS match — huge pick/ban priority!</span></div>`
     : "";
   const hookPartners = hookInfo
     ? CHAMPIONS.filter(o => o.id !== c.id && o.hook === c.hook && o.hookRole !== c.hookRole).slice(0, 4).map(o => o.name.split(",")[0]).join(", ")
@@ -5326,7 +5328,7 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
       ${matchupHtml}
       ${flexHtml}
       <div class="qol-kit-row" style="border-left-color:${th.hex}"><strong>1. Active (${c.sigName}):</strong> ${actTag} · <strong>2. ★ Ult (${c.odName || c.sigName}):</strong> Empowered teamfight cast</div>
-      ${hookInfo ? `<div class="qol-kit-row" style="border-left-color:var(--acid-teal)"><strong>🔗 Known Synergy (${hookInfo.icon} ${hookInfo.label} · +4.5% Teamfight):</strong> ${c.hookRole} · Pairs with <strong>${hookPartners || "Teammates"}</strong> · <span style="color:#fca5a5">Weak vs ${c.flaw}</span></div>` : `<div class="qol-kit-row"><strong>Role Fit:</strong> ${roles} · <span style="color:#fca5a5">Weak vs ${c.flaw}</span></div>`}
+      ${hookInfo ? `<div class="qol-kit-row" style="border-left-color:var(--acid-teal)"><strong>🔗 Kit Synergy (${hookInfo.icon} ${hookInfo.label} · Live Combat Proc):</strong> ${c.hookRole} · Triggers mechanically with <strong>${hookPartners || "allies"}</strong> · <span style="color:#fca5a5">Weak vs ${c.flaw}</span></div>` : `<div class="qol-kit-row"><strong>Role Fit:</strong> ${roles} · <span style="color:#fca5a5">Weak vs ${c.flaw}</span></div>`}
       ${coreHtml}
       ${liveHtml}
     </div>
@@ -5834,12 +5836,10 @@ function renderDraft() {
   let pocketMatches = 0;
   m.bluePicks.forEach((id, i) => { if (id && state.roster[i]?.pockets.includes(id)) pocketMatches++; });
   const pips = (val, cls) => `<span class="comp-pips">${[0,1,2,3,4].map(n => `<span class="comp-pip ${n < val ? "on " + cls : ""}"></span>`).join("")}</span>`;
-  const comboPerPct = pre.twistId === "ResonanceDraft" ? 9.0 : 4.5;
-  const comboTotalPct = +(Math.min(3, blueProf.combos.length) * comboPerPct).toFixed(1);
   const comboBadges = blueProf.combos.length
-    ? blueProf.combos.map(hk => `<span class="badge badge-green" title="Known Synergy Active: +${comboPerPct}% Teamfight Power & Shielding!">🔗 ${HOOK_THEME_MAP[hk]?.icon || "🔗"} ${HOOK_THEME_MAP[hk]?.label || hk}</span>`).join(" ") +
-      ` <span class="badge badge-gold" style="font-size:9.5px" title="Active Known Synergy Combat Bonus">+${comboTotalPct}% Fight</span>`
-    : `<span class="badge" title="Pair a Producer + Consumer of the same Hook to unlock +${comboPerPct}% Teamfight Power!">🔗 0 Combos (+${comboPerPct}%/ea)</span>`;
+    ? blueProf.combos.map(hk => `<span class="badge badge-green" title="Live Mechanical Kit Synergy: triggers physically in combat (CC Snap / Buff Volley / Zone Shatter / Vengeance Reset) — zero arbitrary stat buff!">🔗 ${HOOK_THEME_MAP[hk]?.icon || "🔗"} ${HOOK_THEME_MAP[hk]?.label || hk}</span>`).join(" ") +
+      ` <span class="badge badge-gold" style="font-size:9.5px" title="Triggered mechanically by live kit interactions in combat">⚡ Kit Procs</span>`
+    : `<span class="badge" title="Pair kit producers &amp; consumers (CC→Snap, Shield→Volley, Zone→Shatter, Martyr→Reset) for real live combat procs!">🔗 0 Kit Combos</span>`;
   const modePill = draftHintLayer === 0
     ? `<span class="badge" style="font-size:10px;opacity:0.75">Pro Draft (OFF)</span>`
     : draftHintLayer === 1
@@ -5884,7 +5884,7 @@ function renderDraft() {
   const blueThemeEl = document.getElementById("blue-theme-summary");
   if (blueThemeEl) {
     const covCol = blueId.coverageTag.startsWith("✓") ? "#4ade80" : "#fbbf24";
-    const resMultTxt = pre.twistId === "ResonanceDraft" ? " (2× RESONANCE!)" : "";
+    const resMultTxt = pre.twistId === "ResonanceDraft" ? " (1.6× RESONANCE!)" : "";
     blueThemeEl.innerHTML =
       `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" title="${blueId.summary}">` +
         `<strong style="color:#7dd3fc">OUR COMP:</strong>` +
@@ -6221,10 +6221,10 @@ function renderDraft() {
       : `border-bottom:4px solid ${th.hex}`;
     const isHotCard = cardLive && pre.twistId === "EmpoweredSpot" && (pre.twistHotIds || []).includes(c.id);
     const hotSpotPipHtml = isHotCard
-      ? `<div style="position:absolute;left:3px;right:3px;top:34px;z-index:3;background:linear-gradient(90deg,rgba(113,63,18,0.95),rgba(161,98,7,0.95));border:1.5px solid #fde047;border-radius:2px;color:#fef9c3;font-size:8px;font-weight:900;padding:1px 3px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.85)">⚡ HOT-SPOT +7%</div>`
+      ? `<div style="position:absolute;left:3px;right:3px;top:34px;z-index:3;background:linear-gradient(90deg,rgba(113,63,18,0.95),rgba(161,98,7,0.95));border:1.5px solid #fde047;border-radius:2px;color:#fef9c3;font-size:8px;font-weight:900;padding:1px 3px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.85)">⚡ HOT-SPOT +6%</div>`
       : "";
     const statusLabel = isLocked ? "LOCKED" : isBanned ? "BANNED" : isPicked ? "PICKED"
-      : (isPrep ? `📌 PREP${draftHintLayer >= 2 && redChampsLive.length ? " · " + mu.reason : ""}` : sig.comboPartner ? `🔗+${comboPerPct}% ${sig.comboPartner}` : (draftHintLayer >= 2 && sig.counterTag) ? `⚔ ${sig.counterTag}` : getChampActionTag(c));
+      : (isPrep ? `📌 PREP${draftHintLayer >= 2 && redChampsLive.length ? " · " + mu.reason : ""}` : sig.comboPartner ? `🔗 KIT: ${sig.comboPartner}` : (draftHintLayer >= 2 && sig.counterTag) ? `⚔ ${sig.counterTag}` : getChampActionTag(c));
     return `
       <button class="champ-card ${cls}" style="${cardBorderStyle}${isHotCard ? ";box-shadow:0 0 0 2px #facc15" : ""}" data-testid="champ-card-${c.id}"
         ${unavail ? "disabled" : ""}
@@ -6855,24 +6855,42 @@ function drawLaningTelestrator(rawT) {
     ctx.restore();
   });
 
-  // 6. CENTRAL BELL-SHRINE ARENA PIT (Pulsing Gold Sanctuary)
+  // 6. DUAL OFF-CENTER RIVER OBJECTIVE PITS (TOP PIT: Herald/Grubs/Baron | BOT PIT: Drake/Elder — Mid Lane Stays Open for Cross-Map!)
+  const objMetaMap = MID_GAME_OBJECTIVES[m.midGameObjective || "KilnHerald"] || MID_GAME_OBJECTIVES.KilnHerald;
+  const setpieceBotPit = m.midGameObjective === "SolarDrake" || m.midGameObjective === "KilnElder";
+  const spTopPit = { x: w * 0.30, y: h * 0.25, side: "TOP", label: "TOP PIT" };
+  const spBotPit = { x: w * 0.70, y: h * 0.75, side: "BOT", label: "BOT PIT" };
+  const spActivePit = setpieceBotPit ? spBotPit : spTopPit;
+  const spOppPt = setpieceBotPit ? [w * 0.36, h * 0.14] : [w * 0.64, h * 0.86];
   ctx.save();
-  const sPulse = 27 + Math.sin(rawT * 4.2) * 2.5;
-  ctx.fillStyle = convergeP > 0 ? "rgba(250, 204, 21, 0.30)" : "rgba(250, 204, 21, 0.12)";
-  ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, sPulse + 6, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = convergeP > 0 ? "#fde047" : "#eab308";
-  ctx.lineWidth = convergeP > 0 ? 2.8 : 2.0;
-  ctx.setLineDash([5, 4]);
-  ctx.lineDashOffset = -rawT * 14;
-  ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 31, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
+  [spTopPit, spBotPit].forEach(pit => {
+    const isAct = pit.side === spActivePit.side;
+    const sPulse = isAct ? (24 + Math.sin(rawT * 4.2) * 2.5) : 18;
+    ctx.fillStyle = isAct ? (convergeP > 0 ? "rgba(250, 204, 21, 0.30)" : "rgba(250, 204, 21, 0.14)") : "rgba(15, 23, 42, 0.28)";
+    ctx.beginPath(); ctx.arc(pit.x, pit.y, sPulse + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = isAct ? (convergeP > 0 ? "#fde047" : "#eab308") : "rgba(148, 163, 184, 0.38)";
+    ctx.lineWidth = isAct ? (convergeP > 0 ? 2.8 : 2.0) : 1.1;
+    ctx.setLineDash(isAct ? [5, 4] : [3, 5]);
+    ctx.lineDashOffset = isAct ? -rawT * 14 : 0;
+    ctx.beginPath(); ctx.arc(pit.x, pit.y, isAct ? 28 : 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    if (!isAct) {
+      ctx.fillStyle = "rgba(148, 163, 184, 0.62)"; ctx.font = "800 7.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(pit.label, pit.x, pit.y + 3);
+    }
+  });
   const shrineImg = IMG_CACHE.shrine;
   if (shrineImg && shrineImg.complete && shrineImg.naturalWidth > 0) {
-    ctx.drawImage(shrineImg, w * 0.5 - 16, h * 0.5 - 22, 32, 36);
+    ctx.drawImage(shrineImg, spActivePit.x - 14, spActivePit.y - 20, 28, 32);
   }
-  const objMetaMap = MID_GAME_OBJECTIVES[m.midGameObjective || "KilnHerald"] || MID_GAME_OBJECTIVES.KilnHerald;
   ctx.fillStyle = objMetaMap.color; ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(convergeP > 0 ? "⚔ 12:00 SHRINE FIGHT!" : `${objMetaMap.icon} ${objMetaMap.name.toUpperCase()}`, w * 0.5, h * 0.5 + 23);
+  ctx.fillText(convergeP > 0 ? `⚔ 12:00 ${spActivePit.side} PIT FIGHT!` : `${objMetaMap.icon} ${objMetaMap.name.toUpperCase()} (${spActivePit.side})`, spActivePit.x, spActivePit.y + 24);
+  // Subtle Diagonal Cross-Map Trade Line to opposite lane!
+  ctx.strokeStyle = "rgba(250, 204, 21, 0.24)"; ctx.lineWidth = 1.4; ctx.setLineDash([5, 6]);
+  ctx.beginPath(); ctx.moveTo(spActivePit.x, spActivePit.y); ctx.lineTo(spOppPt[0], spOppPt[1]); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(253, 224, 71, 0.80)"; ctx.font = "900 7.5px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(setpieceBotPit ? "⇄ CROSS-MAP: TOP" : "⇄ CROSS-MAP: BOT", spOppPt[0], spOppPt[1] - 6);
   ctx.restore();
 
   // Optional 4-Man Stack Siege Lane Pulse Highlight
@@ -7133,11 +7151,11 @@ function drawLaningTelestrator(rawT) {
       let [rux, ruy] = samplePolyline(pts, Math.min(0.86, frontFrac + rDist - weave));
       bux += nx; buy += ny; rux -= nx; ruy -= ny;
 
-      // On 12:00 Bell-Shrine rotation, both teams group into opposing standoff arcs & poke across the pit!
+      // On 12:00 Off-Center River Pit rotation, both teams group into opposing standoff arcs & poke across the active pit!
       if (convergeP > 0) {
-        const arcOff = (slotIdx - 2) * 16;
-        const cbx = w * 0.5 - 48 + Math.abs(slotIdx - 2) * 5, cby = h * 0.5 + arcOff;
-        const crx = w * 0.5 + 48 - Math.abs(slotIdx - 2) * 5, cry = h * 0.5 + arcOff;
+        const arcOff = (slotIdx - 2) * 14;
+        const cbx = Math.max(40, spActivePit.x - 42 + Math.abs(slotIdx - 2) * 4), cby = Math.max(26, Math.min(h - 26, spActivePit.y + arcOff));
+        const crx = Math.min(w - 40, spActivePit.x + 42 - Math.abs(slotIdx - 2) * 4), cry = Math.max(26, Math.min(h - 26, spActivePit.y + arcOff));
         bux = bux + (cbx - bux) * convergeP; buy = buy + (cby - buy) * convergeP;
         rux = rux + (crx - rux) * convergeP; ruy = ruy + (cry - ruy) * convergeP;
         if (convergeP > 0.72) {
@@ -7224,12 +7242,12 @@ function drawLaningTelestrator(rawT) {
     OuterIsland: laneFronts.OuterIsland || [306, 46],
     CenterPrio:  laneFronts.CenterPrio  || [340, 196],
     CarryLane:   laneFronts.CarryLane   || [422, 346],
-    VisionSweep: [w * 0.5 + 32, h * 0.5 - 24]
+    VisionSweep: [spActivePit.x + 24, spActivePit.y - 18]
   };
   const bGank = gankTargets[m.roamFocus || "CarryLane"] || gankTargets.CarryLane;
   const rGank = gankTargets[m.redRoamFocus || "CarryLane"] || gankTargets.CarryLane;
-  const blueRoamPath = [[94, 312], [202, 168], [262, 274], [284, 194], bGank, [w * 0.5 - 38, h * 0.5 + 2]];
-  const redRoamPath  = [[610, 56], [478, 126], [434, 244], [404, 198], rGank, [w * 0.5 + 38, h * 0.5 - 2]];
+  const blueRoamPath = [[94, 312], [202, 168], [262, 274], [284, 194], bGank, [Math.max(36, spActivePit.x - 34), spActivePit.y + 2]];
+  const redRoamPath  = [[610, 56], [478, 126], [434, 244], [404, 198], rGank, [Math.min(w - 36, spActivePit.x + 34), spActivePit.y - 2]];
 
   const roamProg = Math.min(1, t / 10.6);
   const [brx, bry, bang] = samplePolyline(blueRoamPath, roamProg);
@@ -10591,8 +10609,8 @@ const MOBA_LANE_RAW = [
 ];
 const MOBA_LANES = MOBA_LANE_RAW.map(pts => pts.map(([x, y]) => [x * (960 / 680), y * (540 / 390)]));
 const MOBA_BASES = { Blue: { x: 124, y: 432 }, Red: { x: 838, y: 84 } };
-const MOBA_TOP_PIT = { x: 342, y: 158, side: "TOP", label: "TOP RIVER PIT", oppLane: 2, oppLaneName: "BOT" };
-const MOBA_BOT_PIT = { x: 618, y: 382, side: "BOT", label: "BOT RIVER PIT", oppLane: 0, oppLaneName: "TOP" };
+const MOBA_TOP_PIT = { x: 286, y: 118, side: "TOP", label: "TOP RIVER PIT", oppLane: 2, oppLaneName: "BOT" };
+const MOBA_BOT_PIT = { x: 674, y: 418, side: "BOT", label: "BOT RIVER PIT", oppLane: 0, oppLaneName: "TOP" };
 const MOBA_PIT = MOBA_TOP_PIT; // Fallback reference; always prefer getMobaActivePit(st)
 function getMobaBossSchedule(st) {
   return (st && st.bossSchedule && st.bossSchedule.length) ? st.bossSchedule : MOBA_BOSS_SCHEDULE;
@@ -10615,11 +10633,11 @@ const MOBA_CAMPS_INIT = [
   { id: "r_blue",   team: "Red",  x: 712, y: 316, label: "Blue Sentinel", buffKind: "Blue" }
 ];
 const MOBA_BOSS_SCHEDULE = [
-  { t: 115, power: 1, pit: "TOP", shredPct: 0.18, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 2150, timingTag: "⚡ Early Tempo · TOP PIT",    reward: "+14% Tower/Plate Siege (+375g · Boss Shreds +18%)" },
-  { t: 235, power: 2, pit: "TOP", shredPct: 0.18, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 3300, timingTag: "⚡ Mid Tower Crack · TOP PIT", reward: "Siege Ram (-850 Tower HP · +500g · Shreds +18%)" },
-  { t: 350, power: 2, pit: "BOT", shredPct: 0.20, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 3800, timingTag: "👑 Late Scaling · BOT PIT",    reward: "Permanent +8% Combat (2× = Soul +16% · Shreds +20%)" },
-  { t: 480, power: 3, pit: "TOP", shredPct: 0.24, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 5400, timingTag: "👑 Late Closer · TOP PIT",     reward: "Empowered Waves +22% Power & +40% Siege (Shreds +24%!)" },
-  { t: 640, power: 4, pit: "BOT", shredPct: 0.26, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 5900, timingTag: "💀 Game Ender · BOT PIT",      reward: "Execute <17% HP +28% Power (Shreds +26% · Ends Game!)" }
+  { t: 115, power: 1, pit: "TOP", shredPct: 0.18, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 2600, timingTag: "⚡ Early Tempo · TOP PIT",    reward: "+14% Tower/Plate Siege (+375g · Boss Shreds +18%)" },
+  { t: 235, power: 2, pit: "TOP", shredPct: 0.20, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 4200, timingTag: "⚡ Mid Tower Crack · TOP PIT", reward: "Siege Ram (-850 Tower HP · +500g · Shreds +20%)" },
+  { t: 350, power: 2, pit: "BOT", shredPct: 0.22, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 4800, timingTag: "👑 Late Scaling · BOT PIT",    reward: "Permanent +8% Combat (2× = Soul +16% · Shreds +22%)" },
+  { t: 480, power: 3, pit: "TOP", shredPct: 0.26, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 7400, timingTag: "👑 Late Closer · TOP PIT",     reward: "Empowered Waves +22% Power & +40% Siege (Shreds +26% & Grievous!)" },
+  { t: 640, power: 4, pit: "BOT", shredPct: 0.28, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 8400, timingTag: "💀 Game Ender · BOT PIT",      reward: "Execute <17% HP +28% Power (Shreds +28% & Grievous · Ends Game!)" }
 ];
 function buildMobaBossSchedule(pregame) {
   const base = MOBA_BOSS_SCHEDULE.map(b => ({ ...b }));
@@ -10819,17 +10837,20 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     const stanceShifted = !!c.stanceShifted;
     const isHotSpot = pregame.twistId === "EmpoweredSpot" && (pregame.twistHotIds || []).includes(c.id);
     const isIronclad = pregame.twistId === "IroncladB1" && ((team === "Blue" && c.id === blueFirstId) || (team === "Red" && c.id === redFirstId));
-    const isPocket = team === "Blue" ? !!(pl && pl.pockets && pl.pockets.includes(c.id)) : (isCircuitMatch ? (idx === 2 || idx === 3) : (idx === 3));
+    const isPocket = team === "Blue"
+      ? !!(pl && pl.pockets && pl.pockets.includes(c.id))
+      : (isCircuitMatch ? (idx === 3) : (idx === 3 && ((c.id.charCodeAt(0) + (state.week || 1)) % 4 === 0)));
     const spike = getMobaChampSpike(c, idx);
     const itemClass = getMobaItemClass(c, idx);
     const roleProf = MOBA_ROLE_PROFILES[itemClass] || MOBA_ROLE_PROFILES.Fighter;
     const baseRange = pb.isMelee ? 36 : 92;
-    const themeRange = c.color === "Green" ? baseRange + 24 : baseRange;
+    const themeRange = c.color === "Green" ? baseRange + (stanceShifted ? 32 : 24) : baseRange;
     const baseSpd = (pb.isMelee ? 56 : 52) * (pregame.riftId === "StormRift" ? 1.08 : 1.0);
     const themeSpd = c.color === "Red" ? baseSpd + 6 : c.color === "Black" ? baseSpd + 5 : baseSpd;
     const pst = typeof getChampPatchStatus === "function" ? getChampPatchStatus(c.id) : "";
     const patchHpMult = pst === "buff" ? 1.06 : pst === "nerf" ? 0.96 : 1.0;
-    const startHp = Math.round(c.hp * 0.86 * roleProf.hpMult * patchHpMult * (isIronclad ? 1.08 : 1.0));
+    const stanceHpMult = (stanceShifted && c.color === "Red") ? 1.05 : 1.0;
+    const startHp = Math.round(c.hp * 0.86 * roleProf.hpMult * patchHpMult * stanceHpMult * (isIronclad ? 1.08 : 1.0));
     return {
       id: `${team[0]}_${idx}`,
       team, idx, role: ROLE_SHORT_MAP[SLOTS[idx]],
@@ -10845,9 +10866,9 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       kills: 0, deaths: 0, assists: 0, dmgDealt: 0, champDmg: 0, dmgTaken: 0, ccSec: 0, healShield: 0,
       streak: 0, multiKill: 0, multiKillTimer: 0,
       range: themeRange, speed: themeSpd,
-      atkCd: 0, sigCd: 2.0, wardCd: 12 + idx * 4, tributeCd: 0,
+      atkCd: 0, sigCd: 2.0, comboProcCd: 0, wardCd: 12 + idx * 4, tributeCd: 0,
       stunTimer: 0, rootTimer: 0, slowTimer: 0, homeguard: 4.5,
-      pitShredTimer: 0, pitShredMult: 1.0,
+      pitShredTimer: 0, pitShredMult: 1.0, pitGrievous: false,
       buffRed: 0, buffBlue: 0,
       aimAng: team === "Blue" ? -Math.PI / 4 : Math.PI * 0.75,
       smoothFace: team === "Blue" ? 1 : -1,
@@ -10889,10 +10910,10 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     if (!idObj || !idObj.stats || pregame.twistId !== "ResonanceDraft") return idObj;
     const s = idObj.stats;
     return { ...idObj, stats: {
-      dmgMult: +(1 + (s.dmgMult - 1) * 2).toFixed(3),
-      objMult: +(1 + (s.objMult - 1) * 2).toFixed(3),
-      shieldMult: +(1 + (s.shieldMult - 1) * 2).toFixed(3),
-      siegeMult: +(1 + (s.siegeMult - 1) * 2).toFixed(3)
+      dmgMult: +(1 + (s.dmgMult - 1) * 1.6).toFixed(3),
+      objMult: +(1 + (s.objMult - 1) * 1.6).toFixed(3),
+      shieldMult: +(1 + (s.shieldMult - 1) * 1.6).toFixed(3),
+      siegeMult: +(1 + (s.siegeMult - 1) * 1.6).toFixed(3)
     } };
   };
   const blueIdentity = ampIdStats(computeCompIdentity(heroes.filter(h => h.team === "Blue").map(h => h.champ)));
@@ -10907,6 +10928,7 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     bossSchedule,
     blueIdentity, redIdentity,
     blueCombos, redCombos,
+    comboProcs: { Blue: 0, Red: 0 },
     matchSec: 0,
     animTime: 0,
     timeScale: 1.5,
@@ -11762,27 +11784,31 @@ function stepMoba(dt) {
       SoundEngine.bell(2);
     }
   } else {
-    // Live River Boss fights back hard AND inflicts Pit Armor Shred (+18% to +26% dmg taken!) so starting a Boss creates real contest risk!
+    // Live River Boss fights back hard AND inflicts Pit Armor Shred (+18% to +28% dmg taken!) across BOTH melee tanks (<92px) AND ranged pit burners (92-135px)!
     st.boss.atkCd = Math.max(0, st.boss.atkCd - dt);
     if (st.boss.atkCd <= 0) {
-      const pitAttackers = st.heroes.filter(h => h.respawn <= 0 && Math.hypot(h.x - st.boss.x, h.y - st.boss.y) < 92);
+      const pitAttackers = st.heroes.filter(h => h.respawn <= 0 && Math.hypot(h.x - st.boss.x, h.y - st.boss.y) < 135);
       if (pitAttackers.length) {
-        st.boss.atkCd = 1.42;
-        const cleaveDmg = 42 + st.boss.power * 20;
-        const shredPct = st.boss.shredPct || 0.20;
+        st.boss.atkCd = 1.35;
+        const cleaveDmg = 48 + st.boss.power * 24;
+        const shredPct = st.boss.shredPct || 0.22;
+        const grievous = st.boss.power >= 3;
         pitAttackers.forEach((a, ai) => {
-          const bDmg = cleaveDmg * (a.roleProf ? a.roleProf.dmgTakenMult : 1.0);
+          const distB = Math.hypot(a.x - st.boss.x, a.y - st.boss.y);
+          const splashFactor = distB < 92 ? 1.0 : 0.55;
+          const bDmg = cleaveDmg * splashFactor * (a.roleProf ? a.roleProf.dmgTakenMult : 1.0);
           a.hp = Math.max(24, a.hp - bDmg);
           a.dmgTaken = (a.dmgTaken || 0) + bDmg;
           a.hitFlash = 0.22;
           const wasShred = a.pitShredTimer > 0;
-          a.pitShredTimer = 4.6;
+          a.pitShredTimer = 5.0;
           a.pitShredMult = 1 + shredPct;
-          if (!wasShred && ai < 2) {
+          a.pitGrievous = grievous;
+          if (!wasShred && ai < 3) {
             st.floats.push({ x: a.x, y: a.y - 20, text: `🔻SHRED +${Math.round(shredPct * 100)}%`, color: "#fb7185", life: 1.0 });
           }
         });
-        st.vfx.push({ kind: "ring", x: st.boss.x, y: st.boss.y, r: 58, color: st.boss.color, life: 0.40 });
+        st.vfx.push({ kind: "ring", x: st.boss.x, y: st.boss.y, r: 72, color: st.boss.color, life: 0.42 });
       }
     }
   }
@@ -12163,25 +12189,25 @@ function stepMoba(dt) {
       else h.recalling = true;
     }
 
+    const resCdTick = st.pregame?.twistId === "ResonanceDraft" ? 1.18 : 1.0;
     h.atkCd = Math.max(0, h.atkCd - dt * (h.buffBlue > 0 ? 1.15 : 1.0));
-    h.sigCd = Math.max(0, h.sigCd - dt * (h.buffBlue > 0 ? 1.24 : 1.0));
+    h.sigCd = Math.max(0, h.sigCd - dt * (h.buffBlue > 0 ? 1.24 : 1.0) * resCdTick);
+    h.comboProcCd = Math.max(0, (h.comboProcCd || 0) - dt);
     if (h.pitShredTimer > 0) {
       h.pitShredTimer = Math.max(0, h.pitShredTimer - dt);
-      if (h.pitShredTimer <= 0) h.pitShredMult = 1.0;
+      if (h.pitShredTimer <= 0) { h.pitShredMult = 1.0; h.pitGrievous = false; }
     }
 
-    // Unified Combat Multipliers: Attributes + ColorPref + Shapeshift + Known Combos + Pregame Rift/Twist + Spikes + Items + Vision!
+    // Unified Combat Multipliers (ZERO arbitrary paper combo stat buff — combos emerge purely from live mechanical kit interactions!)
     const pre = st.pregame;
     const handsMult = 0.86 + (h.hands - 10) * 0.028;
     const pocketMult = h.isPocket ? 1.08 : 1.0;
     const prefMult = h.colorPref === "Generalist" ? 1.02 : (h.colorPref === h.champ.color ? 1.03 : 1.0);
     const isShifter = !!getChampShapeshift(h.champ.id);
     const isMasq = pre?.twistId === "MasqueradeDraft";
-    const shiftMult = (isShifter ? 0.99 : 1.0) * (h.stanceShifted ? (isMasq ? 1.0 : h.colorPref === "Generalist" ? 0.9875 : 0.975) : 1.0);
-    const myCombos = (h.team === "Blue" ? st.blueCombos : st.redCombos) || [];
-    const comboStep = pre?.twistId === "ResonanceDraft" ? 0.09 : 0.045;
-    const comboMult = 1 + Math.min(3, myCombos.length) * comboStep;
-    const twistHeroMult = (h.isHotSpot ? 1.07 : 1.0) * (h.isIronclad ? 1.05 : 1.0);
+    const shiftMult = (isShifter ? 0.988 : 1.0) * (h.stanceShifted ? (isMasq ? 1.0 : h.colorPref === "Generalist" ? 0.986 : 0.972) : 1.0);
+    const comboMult = 1.0;
+    const twistHeroMult = (h.isHotSpot ? 1.06 : 1.0) * (h.isIronclad ? 1.05 : 1.0);
     const riftTempoMult = (pre?.riftId === "InfernalRift" && st.matchSec < 360) ? 1.10 : 1.0;
     const spikeMult = getMobaSpikeMult(h.spike.key, st.matchSec);
     const drakeCount = h.team === "Blue" ? st.blueDrakes : st.redDrakes;
@@ -12202,19 +12228,29 @@ function stepMoba(dt) {
 
     const goal = getMobaTargetPoint(st, h);
 
-    // Target acquisition with Real Laning Priority (Trade/Gank vs Low-HP CS Last-Hitting vs Wave Shove!)
+    // Target acquisition with Real Laning Priority + Modal Playstyle Targeting (White Peels Divers, Red Dives Carries, Black Picks Isolated!)
     let target = null, targetKind = null;
     if (!h.recalling && !h.disengaging && h.recallChannel <= 0) {
       const wantsTrade = engageSurge || goal.mode === "trade" || goal.mode === "gank" || goal.mode === "engage" || st.majorFight;
       const heroScanR = engageSurge ? (h.range + 95) : wantsTrade ? (h.range + 62) : (earlyLanePhase ? h.range * 0.90 : h.range + 22);
-      let bestHero = null, bestD = heroScanR;
+      const allyCarry = st.heroes.find(a => a.team === h.team && a.respawn <= 0 && a.idx === 3)
+        || st.heroes.find(a => a.team === h.team && a.respawn <= 0 && a.idx === 2);
+      let bestHero = null, bestScore = 1e9, bestD = heroScanR;
       for (const e of st.heroes) {
         if (e.team === enemyTeam && e.respawn <= 0) {
           const d = Math.hypot(e.x - h.x, e.y - h.y);
-          if (d < bestD) {
+          if (d < heroScanR) {
             const enemyTur = findCoveringEnemyTurret(st, h.team, e.x, e.y);
             if (!enemyTur || canSafelyDiveTurret(st, h, e, enemyTur)) {
-              bestD = d; bestHero = e;
+              let effDist = d;
+              // Modal Color Playstyle Target Preference (dictated by Champion Color / Shapeshifter Stance!)
+              if (h.champ.color === "White" && allyCarry && Math.hypot(e.x - allyCarry.x, e.y - allyCarry.y) < 115) effDist -= 48; // Peel divers off our carry!
+              else if (h.champ.color === "Red" && (e.idx === 3 || e.idx === 2)) effDist -= 36; // Dive enemy carries!
+              else if (h.champ.color === "Black") {
+                const enAlliesNear = st.heroes.filter(ea => ea.team === enemyTeam && ea.id !== e.id && ea.respawn <= 0 && Math.hypot(ea.x - e.x, ea.y - e.y) < 130).length;
+                if (enAlliesNear === 0) effDist -= 42; // Hunt isolated targets!
+              }
+              if (effDist < bestScore) { bestScore = effDist; bestD = d; bestHero = e; }
             }
           }
         }
@@ -12317,15 +12353,16 @@ function stepMoba(dt) {
         const myIdStats = (h.team === "Blue" ? st.blueIdentity?.stats : st.redIdentity?.stats) || { dmgMult: 1, objMult: 1, shieldMult: 1, siegeMult: 1 };
         const grubBonus = 1 + (h.team === "Blue" ? st.blueGrubs : st.redGrubs) * 0.14;
         const greenSiege = h.champ.color === "Green" ? 1.15 : 1.0;
-        const lateSiege = (teamBuff === "SovereignBaron" ? 1.40 : teamBuff === "KilnElder" ? 1.35 : 1.0) * (st.matchSec > 720 ? 1.35 : 1.0);
+        const lateClockSiege = st.matchSec > 1080 ? 2.20 : st.matchSec > 900 ? 1.75 : st.matchSec > 720 ? 1.35 : 1.0;
+        const lateSiege = (teamBuff === "SovereignBaron" ? 1.40 : teamBuff === "KilnElder" ? 1.35 : 1.0) * lateClockSiege;
         const plateArmor = (targetKind === "turret" && tgt.tier === 1 && tgt.plates > 0 && st.matchSec < 480)
           ? (pre?.riftId === "BasaltRift" ? 0.73 : 0.86)
           : 1.0;
-        // Cross-Map Objective Tradeoff! Undefended opposite-side push while enemy is pulled to TOP/BOT River Pit gets +40% (+55% on BasaltRift)!
+        // Cross-Map Objective Tradeoff! Undefended opposite-side push while enemy is pulled to deep TOP/BOT River Pit gets +45% (+60% on BasaltRift)!
         const objWindow = !!st.boss || ((st.nextBossAt - st.matchSec) <= 22 && (st.nextBossAt - st.matchSec) > 0);
-        const enemiesNearPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - activePit.x, e.y - activePit.y) < 225).length;
-        const isCrossMap = targetKind === "turret" && objWindow && enemiesNearPit >= 1 && Math.hypot(tgt.x - activePit.x, tgt.y - activePit.y) > 210;
-        const crossMapMult = isCrossMap ? (pre?.riftId === "BasaltRift" ? 1.55 : 1.40) : 1.0;
+        const enemiesNearPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - activePit.x, e.y - activePit.y) < 235).length;
+        const isCrossMap = targetKind === "turret" && objWindow && enemiesNearPit >= 1 && (tgt.lane === activePit.oppLane || Math.hypot(tgt.x - activePit.x, tgt.y - activePit.y) > 265);
+        const crossMapMult = isCrossMap ? (pre?.riftId === "BasaltRift" ? 1.60 : 1.45) : 1.0;
         if (isCrossMap) {
           const laneName = ["TOP", "MID", "BOT"][tgt.lane] || "SIDE";
           const objName = st.boss ? st.boss.name : bossSched[Math.min(bossSched.length - 1, st.nextBossIdx)].name;
@@ -12410,8 +12447,79 @@ function stepMoba(dt) {
 
     const rp = h.roleProf || MOBA_ROLE_PROFILES[h.itemClass] || MOBA_ROLE_PROFILES.Fighter;
     const colHex = (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Blue).hex;
-    const myIdShield = ((h.team === "Blue" ? st.blueIdentity?.stats?.shieldMult : st.redIdentity?.stats?.shieldMult) || 1.0) * comboMult * (pre?.riftId === "TidalRift" ? 1.18 : 1.0);
+    const whiteStanceBoost = (h.stanceShifted && h.champ.color === "White") ? 1.18 : 1.0;
+    const myIdShield = ((h.team === "Blue" ? st.blueIdentity?.stats?.shieldMult : st.redIdentity?.stats?.shieldMult) || 1.0) * (pre?.riftId === "TidalRift" ? 1.18 : 1.0) * whiteStanceBoost;
     const pushVfx = (obj) => { if (st.vfx.length < 26) st.vfx.push(obj); };
+    const resProcCd = pre?.twistId === "ResonanceDraft" ? 0.65 : 1.0;
+    // === EMERGENT MECHANICAL KIT-COMBO PROCS (Zero arbitrary paper buffs — all 4 hooks balanced at ~5s CD & equal impact!) ===
+    const triggerEmergentCcSnap = (ccSrc, ccTgt) => {
+      if (!ccTgt || ccTgt.respawn > 0 || ccTgt.hp <= 0) return;
+      const snapAlly = st.heroes.find(a =>
+        a.team === ccSrc.team && a.id !== ccSrc.id && a.respawn <= 0 && !a.recalling && a.stunTimer <= 0 &&
+        (a.comboProcCd || 0) <= 0 &&
+        (a.champ.hook === "AccessSnap" && a.champ.hookRole === "Consumer") &&
+        Math.hypot(a.x - ccTgt.x, a.y - ccTgt.y) < 215
+      );
+      if (!snapAlly) return;
+      snapAlly.comboProcCd = 5.2 * resProcCd;
+      const snapDmg = (48 + snapAlly.lvl * 5.2) * (1 + snapAlly.itemDmgBonus) * (ccTgt.roleProf ? ccTgt.roleProf.dmgTakenMult : 1.0);
+      ccTgt.hp -= snapDmg; snapAlly.dmgDealt += snapDmg; snapAlly.champDmg = (snapAlly.champDmg || 0) + snapDmg;
+      ccTgt.dmgTaken = (ccTgt.dmgTaken || 0) + snapDmg; ccTgt.lastHitBy = snapAlly; ccTgt.lastHitAt = st.matchSec; ccTgt.hitFlash = 0.24;
+      if (snapAlly.rootTimer <= 0 && Math.hypot(snapAlly.x - ccTgt.x, snapAlly.y - ccTgt.y) > snapAlly.range * 0.85) {
+        snapAlly.dash = { sx: snapAlly.x, sy: snapAlly.y, tx: ccTgt.x - (ccTgt.x - snapAlly.x) * 0.25, ty: ccTgt.y - (ccTgt.y - snapAlly.y) * 0.25, t: 0, dur: 0.14 };
+      }
+      if (st.comboProcs) st.comboProcs[ccSrc.team] = (st.comboProcs[ccSrc.team] || 0) + 1;
+      pushVfx({ kind: "bolt", x1: snapAlly.x, y1: snapAlly.y, x2: ccTgt.x, y2: ccTgt.y, color: "#fde047", width: 2.6, life: 0.26, maxLife: 0.26 });
+      st.floats.push({ x: ccTgt.x, y: ccTgt.y - 24, text: "⚡CC SNAP!", color: "#fde047", life: 0.95 });
+    };
+    const triggerEmergentBuffVolley = (buffer, ally) => {
+      if (!ally || ally.id === buffer.id || ally.respawn > 0 || (ally.comboProcCd || 0) > 0) return;
+      if (!(ally.champ.hook === "BuffTrigger" && ally.champ.hookRole === "Consumer")) return;
+      const eTeam = ally.team === "Blue" ? "Red" : "Blue";
+      const tgt = st.heroes.filter(e => e.team === eTeam && e.respawn <= 0 && Math.hypot(e.x - ally.x, e.y - ally.y) < ally.range + 58)
+        .sort((a, b) => Math.hypot(a.x - ally.x, a.y - ally.y) - Math.hypot(b.x - ally.x, b.y - ally.y))[0];
+      if (!tgt) return;
+      ally.comboProcCd = 5.0 * resProcCd;
+      const vDmg = (50 + ally.lvl * 5.5) * (1 + ally.itemDmgBonus) * (tgt.roleProf ? tgt.roleProf.dmgTakenMult : 1.0);
+      tgt.hp -= vDmg; ally.dmgDealt += vDmg; ally.champDmg = (ally.champDmg || 0) + vDmg;
+      tgt.dmgTaken = (tgt.dmgTaken || 0) + vDmg; tgt.lastHitBy = ally; tgt.lastHitAt = st.matchSec; tgt.hitFlash = 0.22;
+      if (st.comboProcs) st.comboProcs[ally.team] = (st.comboProcs[ally.team] || 0) + 1;
+      pushVfx({ kind: "comet", x1: ally.x, y1: ally.y, x2: tgt.x, y2: tgt.y, color: "#2ee6c4", life: 0.28, maxLife: 0.28 });
+      st.floats.push({ x: ally.x, y: ally.y - 22, text: "☀BUFF VOLLEY!", color: "#2ee6c4", life: 0.90 });
+    };
+    const triggerEmergentZoneShatter = (caster, tgt) => {
+      if (!tgt || tgt.respawn > 0 || (caster.comboProcCd || 0) > 0) return;
+      const hitZone = st.zones.find(z => z.team === caster.team && z.owner && z.owner.id !== caster.id && Math.hypot(tgt.x - z.x, tgt.y - z.y) < z.r + 12);
+      if (!hitZone) return;
+      caster.comboProcCd = 4.8 * resProcCd;
+      const eTeam = caster.team === "Blue" ? "Red" : "Blue";
+      const sBase = (42 + caster.lvl * 5.0) * (1 + caster.itemDmgBonus);
+      st.heroes.forEach(oe => {
+        if (oe.team === eTeam && oe.respawn <= 0 && Math.hypot(oe.x - hitZone.x, oe.y - hitZone.y) < hitZone.r + 18) {
+          const sd = sBase * (oe.roleProf ? oe.roleProf.dmgTakenMult : 1.0);
+          oe.hp -= sd; caster.dmgDealt += sd; caster.champDmg = (caster.champDmg || 0) + sd;
+          oe.dmgTaken = (oe.dmgTaken || 0) + sd; oe.slowTimer = Math.max(oe.slowTimer, 1.4); oe.lastHitBy = caster; oe.lastHitAt = st.matchSec;
+        }
+      });
+      if (st.comboProcs) st.comboProcs[caster.team] = (st.comboProcs[caster.team] || 0) + 1;
+      pushVfx({ kind: "ring", x: hitZone.x, y: hitZone.y, r: hitZone.r + 14, color: "#38bdf8", life: 0.36, maxLife: 0.36 });
+      st.floats.push({ x: hitZone.x, y: hitZone.y - 20, text: "🌀ZONE SHATTER!", color: "#38bdf8", life: 0.95 });
+    };
+    // Emergent ☠ MartyrDeathknell Combat Surge: When a nearby ally drops below 42% HP in combat, Martyr Consumers shave Spell CD & fire a Vengeance Bolt!
+    if (h.champ.hook === "MartyrDeathknell" && h.champ.hookRole === "Consumer" && (h.comboProcCd || 0) <= 0 && targetKind === "hero" && target) {
+      const woundedAlly = st.heroes.find(al => al.team === h.team && al.id !== h.id && al.respawn <= 0 && (al.hp / al.maxHp) < 0.42 && Math.hypot(al.x - h.x, al.y - h.y) < 220);
+      if (woundedAlly && Math.hypot(target.x - h.x, target.y - h.y) < h.range + 65) {
+        h.comboProcCd = 5.2 * resProcCd;
+        h.sigCd = Math.max(0, h.sigCd - 2.0);
+        h.charge = Math.min(100, h.charge + 14);
+        const mDmg = (48 + h.lvl * 5.2) * (1 + h.itemDmgBonus) * (target.roleProf ? target.roleProf.dmgTakenMult : 1.0);
+        target.hp -= mDmg; h.dmgDealt += mDmg; h.champDmg = (h.champDmg || 0) + mDmg;
+        target.dmgTaken = (target.dmgTaken || 0) + mDmg; target.lastHitBy = h; target.lastHitAt = st.matchSec;
+        if (st.comboProcs) st.comboProcs[h.team] = (st.comboProcs[h.team] || 0) + 1;
+        pushVfx({ kind: "bolt", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: "#c084fc", width: 2.6, life: 0.26, maxLife: 0.26 });
+        st.floats.push({ x: h.x, y: h.y - 22, text: "☠VENGEANCE SURGE!", color: "#e9d5ff", life: 0.92 });
+      }
+    }
     const effSpd = h.speed * (h.slowTimer > 0 ? 0.62 : 1.0) * (engageSurge ? 1.18 : 1.0) * (h.disengaging ? 1.15 : 1.0) * (h.homeguard > 0 ? 1.34 : 1.0);
     const steerBlend = clamp(dt * 8.5, 0.15, 0.75);
     if (target) {
@@ -12475,6 +12583,7 @@ function stepMoba(dt) {
           const odBase = (h.champ.sigDmg || 110) * (h.champ.odDmgMult || 1.45);
           const odDmg = odBase * rp.odMult * totalPower;
           applyHeroHit(target, odDmg, true);
+          if (targetKind === "hero") triggerEmergentZoneShatter(h, target);
           spawnMobaSparks(st, target.x, target.y, "#fde047", 9, 68);
           // Tanks & Supports apply impactful AoE Lockdown CC on Overdrive to set up Carries/Mages!
           const isCcUlt = h.itemClass === "Tank" || h.itemClass === "Support";
@@ -12483,6 +12592,7 @@ function stepMoba(dt) {
             target.stunTimer = Math.max(target.stunTimer, ccDur);
             h.ccSec = (h.ccSec || 0) + ccDur;
             st.floats.push({ x: target.x, y: target.y - 20, text: "🛡 CC LOCKDOWN!", color: "#fde047", life: 0.95 });
+            triggerEmergentCcSnap(h, target);
           }
           st.heroes.forEach(oe => {
             if (oe.team === enemyTeam && oe.respawn <= 0 && oe !== target && Math.hypot(oe.x - target.x, oe.y - target.y) < 74) {
@@ -12499,11 +12609,13 @@ function stepMoba(dt) {
           if ((h.champ.sigHeal || 0) > 0 || (h.champ.sigShield || 0) > 0 || h.champ.hasAura || h.champ.color === "White" || h.itemClass === "Support") {
             st.heroes.forEach(al => {
               if (al.team === h.team && al.respawn <= 0 && Math.hypot(al.x - h.x, al.y - h.y) < 130) {
-                const heal = 95 * itemScale * myIdShield * rp.utilMult;
+                const grievMult = (al.pitShredTimer > 0 && al.pitGrievous) ? 0.75 : 1.0;
+                const heal = 95 * itemScale * myIdShield * rp.utilMult * grievMult;
                 const sh = 95 * itemScale * myIdShield * rp.utilMult;
                 al.hp = Math.min(al.maxHp, al.hp + heal);
                 al.shield = Math.max(al.shield, sh); al.shieldTimer = 3.2;
                 h.healShield += heal + sh;
+                triggerEmergentBuffVolley(h, al);
               }
             });
           }
@@ -12511,7 +12623,7 @@ function stepMoba(dt) {
           pushVfx({ kind: "ring", x: target.x, y: target.y, r: 48, color: "#fde047", life: 0.46, maxLife: 0.46 });
           st.floats.push({ x: h.x, y: h.y - 18, text: `★ ${h.champ.odName || "ULT"}`, color: "#fde047", life: 1.05 });
         }
-        // 2. COLOR-IDENTITY ACTIVE SPELL (Role-Scaled: Tanks & Supports deliver longer CC/Peel; Mages & Carries deliver real burst!)
+        // 2. COLOR-IDENTITY ACTIVE SPELL (Dictated by Color / Shapeshifter Stance — triggers real mechanical kit synergies!)
         else if (h.sigCd <= 0 && (targetKind !== "minion" || (goal.mode === "push" && (h.champ.color === "Blue" || h.champ.color === "Green" || h.champ.color === "Red")))) {
           h.sigCd = targetKind === "minion" ? 4.4 : 3.8; h.castFlash = 0.40;
           const thIcon = (COLOR_THEMES[h.champ.color] || COLOR_THEMES.Blue).icon;
@@ -12519,31 +12631,36 @@ function stepMoba(dt) {
           h.lungeX = Math.cos(aimAng) * 5.2; h.lungeY = Math.sin(aimAng) * 5.2;
           const sigDmg = ((h.champ.sigDmg || 98) * 1.02) * rp.sigMult * totalPower;
           if (h.champ.color === "Red" && targetKind === "hero" && distT > 26 && h.rootTimer <= 0) {
-            // 🔥 RED ENGAGE: Dash-Slam onto enemy + Role-Scaled STUN (Tanks lock longer for ganks & follow-up!)
+            // 🔥 RED ENGAGE: Dash-Slam onto enemy + Role-Scaled STUN -> Triggers Emergent ⚡CC SNAP!
             h.dash = { sx: h.x, sy: h.y, tx: target.x - (target.x - h.x) * 0.18, ty: target.y - (target.y - h.y) * 0.18, t: 0, dur: 0.18 };
             const stDur = 0.80 * rp.ccMult;
             target.stunTimer = Math.max(target.stunTimer, stDur);
             h.ccSec = (h.ccSec || 0) + stDur;
             st.floats.push({ x: target.x, y: target.y - 18, text: "💫 STUNNED!", color: "#f97316", life: 0.8 });
+            triggerEmergentCcSnap(h, target);
           } else if (h.champ.color === "Red") {
             pushVfx({ kind: "slash", x: target.x, y: target.y, ang: aimAng, r: 28, color: "#ef4444", life: 0.32, maxLife: 0.32 });
           } else if (h.champ.color === "Black" && targetKind === "hero") {
-            // ☠ BLACK PICK: Barbed Void Chain-Root Tether (Role-Scaled ROOT!)
+            // ☠ BLACK PICK: Barbed Void Chain-Root Tether -> Triggers Emergent ⚡CC SNAP!
             const rtDur = 1.05 * rp.ccMult;
             target.rootTimer = Math.max(target.rootTimer, rtDur);
             h.ccSec = (h.ccSec || 0) + rtDur;
             st.tethers.push({ x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: "#c084fc", life: 0.85 });
             st.floats.push({ x: target.x, y: target.y - 18, text: "⛓ ROOTED!", color: "#d8b4fe", life: 0.8 });
+            triggerEmergentCcSnap(h, target);
           } else if (h.champ.color === "Blue") {
-            // ❄ BLUE CONTROL: Low-Clutter Crystalline Hex-Rune Frost Zone (3.2s AoE Slow + Burn)!
-            if (st.zones.length < 5) st.zones.push({ team: h.team, owner: h, x: target.x, y: target.y, r: 44, dmg: 24 * rp.sigMult * totalPower, color: "#38bdf8", life: 3.2, tickCd: 0.25 });
+            // ❄ BLUE CONTROL: Crystalline Hex-Rune Frost Zone (3.2s AoE Slow + Burn — wider 56px on Blue-stance Shapeshifters, primes 🌀ZONE SHATTER!)
+            const zRad = h.stanceShifted ? 56 : 44;
+            if (st.zones.length < 5) st.zones.push({ team: h.team, owner: h, x: target.x, y: target.y, r: zRad, dmg: 24 * rp.sigMult * totalPower, color: "#38bdf8", life: 3.2, tickCd: 0.25 });
           } else if (h.champ.color === "White") {
-            // ☀ WHITE DISENGAGE: Sanctum Aegis Hex-Barrier + Knockback Peel!
+            // ☀ WHITE DISENGAGE: Sanctum Aegis Hex-Barrier + Knockback Peel -> Triggers Emergent ☀BUFF VOLLEY!
             st.heroes.filter(al => al.team === h.team && al.respawn <= 0 && Math.hypot(al.x - h.x, al.y - h.y) < 120).forEach(al => {
               const sh = 85 * itemScale * myIdShield * rp.utilMult;
+              const grievMult = (al.pitShredTimer > 0 && al.pitGrievous) ? 0.75 : 1.0;
               al.shield = Math.max(al.shield, sh); al.shieldTimer = 2.8;
-              al.hp = Math.min(al.maxHp, al.hp + 38 * itemScale * myIdShield * rp.utilMult);
-              h.healShield += sh + 38 * itemScale * myIdShield * rp.utilMult;
+              al.hp = Math.min(al.maxHp, al.hp + 38 * itemScale * myIdShield * rp.utilMult * grievMult);
+              h.healShield += sh + 38 * itemScale * myIdShield * rp.utilMult * grievMult;
+              triggerEmergentBuffVolley(h, al);
             });
             if (targetKind === "hero" && distT < 64) {
               const kx = (target.x - h.x) / Math.max(1, distT), ky = (target.y - h.y) / Math.max(1, distT);
@@ -12557,15 +12674,17 @@ function stepMoba(dt) {
             // 🌿 GREEN POKE: Tapered Luminous Emerald Artillery Comet!
             pushVfx({ kind: "comet", x1: h.x, y1: h.y, x2: target.x, y2: target.y, color: "#4ade80", life: 0.30, maxLife: 0.30 });
           }
-          // Tank & Support Gank/Teamfight Disruption Bonus (even non-Red/Black Tanks & Supports bring reliable CC setup!)
+          // Tank & Support Gank/Teamfight Disruption Bonus (even non-Red/Black Tanks & Supports bring reliable CC setup -> ⚡CC SNAP!)
           if ((h.itemClass === "Tank" || h.itemClass === "Support") && targetKind === "hero" && target.stunTimer <= 0 && target.rootTimer <= 0) {
             const gankCc = h.itemClass === "Tank" ? 0.72 : 0.60;
             target.rootTimer = Math.max(target.rootTimer, gankCc);
             target.slowTimer = Math.max(target.slowTimer, 1.35);
             h.ccSec = (h.ccSec || 0) + gankCc;
             if (h.itemClass === "Tank") st.floats.push({ x: target.x, y: target.y - 16, text: "🛡 TAUNT!", color: "#93c5fd", life: 0.7 });
+            triggerEmergentCcSnap(h, target);
           }
           applyHeroHit(target, sigDmg, true);
+          if (targetKind === "hero") triggerEmergentZoneShatter(h, target);
           const stormCharge = pre?.riftId === "StormRift" ? 1.22 : 1.0;
           h.charge = Math.min(100, h.charge + (h.isPocket ? 24 : 20) * stormCharge);
           if (st.sparks.length < 44) spawnMobaSparks(st, target.x, target.y, colHex, 5, 48);
@@ -12725,6 +12844,20 @@ function stepMoba(dt) {
       const shutdownBounty = h.streak >= 3 ? Math.min(450, 150 + (h.streak - 2) * 100) : 0;
       h.streak = 0;
       if (h.team === "Blue") st.redKills += 1; else st.blueKills += 1;
+      // Emergent ☠ MartyrDeathknell: When an ally falls nearby, Martyr Consumers reset Active Spell CD & surge +18% Ult!
+      const resProcCdKo = st.pregame?.twistId === "ResonanceDraft" ? 0.65 : 1.0;
+      st.heroes.forEach(al => {
+        if (al.team === h.team && al.id !== h.id && al.respawn <= 0 && (al.comboProcCd || 0) <= 0 &&
+            al.champ.hook === "MartyrDeathknell" && al.champ.hookRole === "Consumer" &&
+            Math.hypot(al.x - h.x, al.y - h.y) < 225) {
+          al.comboProcCd = 5.5 * resProcCdKo;
+          al.sigCd = 0;
+          al.charge = Math.min(100, al.charge + 18);
+          if (st.comboProcs) st.comboProcs[al.team] = (st.comboProcs[al.team] || 0) + 1;
+          st.vfx.push({ kind: "ring", x: al.x, y: al.y, r: 34, color: "#c084fc", life: 0.42 });
+          st.floats.push({ x: al.x, y: al.y - 22, text: "☠VENGEANCE RESET!", color: "#e9d5ff", life: 1.0 });
+        }
+      });
       const killer = h.lastHitBy;
       if (killer) {
         const isFirstBlood = !st.firstBloodDone;
@@ -12963,7 +13096,7 @@ function syncMobaHud() {
       const cm = st.crossMapTrade;
       const gBanked = st.objLedger ? st.objLedger.crossGold : (cm.goldEarned || 0);
       const bankTxt = gBanked > 0 ? ` · <span style="color:#4ade80">+${gBanked}g banked</span>` : "";
-      const siegePct = st.pregame?.riftId === "BasaltRift" ? "+55%" : "+40%";
+      const siegePct = st.pregame?.riftId === "BasaltRift" ? "+60%" : "+45%";
       cmEl.classList.remove("hidden");
       cmEl.style.borderColor = cm.team === "Blue" ? "#38bdf8" : "#f87171";
       cmEl.innerHTML = `⚡ CROSS-MAP TRADE: <strong style="color:${cm.team === "Blue" ? "#7dd3fc" : "#fca5a5"}">${cm.team.toUpperCase()} ${cm.role} (${cm.heroName})</strong> pushing <strong>${cm.laneName} T (${cm.turretHpPct}% HP · ${siegePct} Siege)</strong>${bankTxt} during ${cm.objName}!`;
@@ -13009,8 +13142,8 @@ function syncMobaHud() {
       return `<span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex};font-size:8.5px;padding:1px 4px">${th.icon}${col}×${cnt}</span>`;
     }).join(" ");
     const idBadge = idObj ? `<span class="badge" style="font-size:8.5px;border-color:${idObj.accent};color:${idObj.accent};background:rgba(12,16,28,0.92)" title="${idObj.name} (${idObj.bonusTag}): ${idObj.summary}">${idObj.icon} ${idObj.name}</span>` : "";
-    const comboStep = st.pregame?.twistId === "ResonanceDraft" ? 9 : 4.5;
-    const comboBadge = combos.length ? `<span class="badge badge-green" style="font-size:8.5px" title="Active Known Hook Combos (+${+(Math.min(3, combos.length) * comboStep).toFixed(1)}% Teamfight Power &amp; Shields)">🔗${combos.length}</span>` : "";
+    const procCnt = (st.comboProcs && st.comboProcs[team]) || 0;
+    const comboBadge = (procCnt > 0 || combos.length) ? `<span class="badge badge-green" style="font-size:8.5px" title="Live Mechanical Kit Combos triggered in combat (CC Snap / Buff Volley / Zone Shatter / Vengeance Reset) — zero arbitrary stat buff!">🔗${procCnt} Procs</span>` : "";
     const peak = late >= early && late >= mid ? "👑Late Scaling" : early > late ? "⚡Early Tempo" : "⚖Mid Spike";
     const drk = team === "Blue" ? st.blueDrakes : st.redDrakes;
     const grb = team === "Blue" ? st.blueGrubs : st.redGrubs;
@@ -14144,8 +14277,10 @@ function renderMobaCanvas() {
       ctx.beginPath(); ctx.arc(mmX + p.x * sx, mmY + p.y * sy, isAct ? 5.5 : 4.0, 0, Math.PI * 2); ctx.stroke();
     });
     const vw = (w / camZ) * sx, vh = (h / camZ) * sy;
+    const vx = clamp(mmX + activePit.x * sx - vw * 0.5, mmX + 1, mmX + mmW - vw - 1);
+    const vy = clamp(mmY + activePit.y * sy - vh * 0.5, mmY + 1, mmY + mmH - vh - 1);
     ctx.strokeStyle = "rgba(250, 204, 21, 0.90)"; ctx.lineWidth = 1.4;
-    ctx.strokeRect(mmX + activePit.x * sx - vw * 0.5, mmY + activePit.y * sy - vh * 0.5, vw, vh);
+    ctx.strokeRect(vx, vy, vw, vh);
     // Pulsing Gold Diagonal Pit-to-Opposite-Lane Cross-Map Trade Vector + Beacon on Minimap!
     if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
       const pitMx = mmX + activePit.x * sx, pitMy = mmY + activePit.y * sy;
@@ -14179,6 +14314,29 @@ function renderMobaCanvas() {
     ctx.fillStyle = "#fde047"; ctx.font = "900 8.5px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(`⚡ CROSS-MAP (${cm.turretHpPct}% HP)`, cm.x, cm.y - pR - 7.5);
     ctx.restore();
+  } else if (st.boss || ((st.nextBossAt - st.matchSec) <= 20 && (st.nextBossAt - st.matchSec) > 0)) {
+    // FULL-MAP OVERVIEW: Subtle diagonal Cross-Map Trade Window indicator while TOP or BOT River Pit is contested!
+    const oppTurret = st.turrets.filter(t => t.team === "Red" && t.lane === activePit.oppLane && t.hp > 0).sort((a, b) => a.tier - b.tier)[0]
+      || st.turrets.filter(t => t.team === "Blue" && t.lane === activePit.oppLane && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
+    if (oppTurret) {
+      const siegeLbl = st.pregame?.riftId === "BasaltRift" ? "+60%" : "+45%";
+      ctx.save();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.28)"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(activePit.x, activePit.y); ctx.lineTo(oppTurret.x, oppTurret.y); ctx.stroke();
+      ctx.setLineDash([]);
+      const rPulse = 20 + Math.sin(tNow * 5) * 3;
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.52)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(oppTurret.x, oppTurret.y, rPulse, 0, Math.PI * 2); ctx.stroke();
+      const bx = clamp(oppTurret.x, 76, w - 76);
+      const by = clamp(oppTurret.y - 54, 18, h - 18);
+      ctx.fillStyle = "rgba(8, 10, 18, 0.84)";
+      ctx.fillRect(bx - 68, by - 11, 136, 15);
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 1.0;
+      ctx.strokeRect(bx - 68, by - 11, 136, 15);
+      ctx.fillStyle = "#fde047"; ctx.font = "900 8px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`⇄ CROSS-MAP ${activePit.oppLaneName} (${siegeLbl} SIEGE)`, bx, by - 0.5);
+      ctx.restore();
+    }
   }
 }
 
