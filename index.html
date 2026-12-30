@@ -1821,7 +1821,7 @@
           <button type="button" class="btn btn-xs btn-gold" data-moba-macro="ObjectiveControl" onclick="setMobaMacro('ObjectiveControl')" title="Rotate 20s before objectives, drop River wards, contest focused Pit Clashes 5v5">🐉 Objectives</button>
           <button type="button" class="btn btn-xs" data-moba-macro="EarlySkirmish" onclick="setMobaMacro('EarlySkirmish')" title="Aggressive early invades, river-flank ganks, and fast skirmishes">⚡ Skirmish</button>
           <button type="button" class="btn btn-xs" data-moba-macro="ScaleLate" onclick="setMobaMacro('ScaleLate')" title="Safe waves, avoid dives, trade cross-map plates when conceding early objectives">🛡 Scale</button>
-          <button type="button" class="btn btn-xs" data-moba-macro="Split41" onclick="setMobaMacro('Split41')" title="Cross-Map Tradeoff! Top splits opposite side lane (+28% Turret/Plate Siege) during Objectives while 4 stall mid/pit">⚔ 4-1 Split</button>
+          <button type="button" class="btn btn-xs" data-moba-macro="Split41" onclick="setMobaMacro('Split41')" title="Cross-Map Tradeoff! Splits opposite diagonal lane (+40% Turret/Plate Siege) during Top/Bot Pit Objectives while 4 stall mid/pit">⚔ 4-1 Split</button>
           <button type="button" class="btn btn-xs" data-moba-macro="AllInSiege" onclick="setMobaMacro('AllInSiege')" title="Group 5-man to crack turrets down the weakest enemy lane">🔥 Siege</button>
         </div>
 
@@ -2066,7 +2066,7 @@ const PATCH_VARIANTS = [
     id: "patch_1_0", ver: "1.0", name: "Equilibrium Standard",
     focus: "Balanced 5-Color Wheel",
     sliders: { tempo: 1.00, guard: 1.00, charge: 1.00 },
-    buffs: ["ser_bram", "cinder_blade", "prism_marksman", "cantrix_lyra"],
+    buffs: ["aegis_colossus", "cinder_blade", "kestrel", "cantrix_lyra"],
     nerfs: ["gild_tailor", "spore_fabricator"],
     coreBuff: "shatter_lens",
     notes: "Balanced 5-color meta with 4 standout S+ priority picks (~55% WR) to contest or ban."
@@ -2120,9 +2120,9 @@ function getChampPatchStatus(champId) {
 }
 
 const LEAGUE_DIVISIONS = {
-  3: { div: 3, name: "Div 3 · Kiln Challengers", badge: "🥉 DIV 3 · CHALLENGERS", color: "#fb923c", minRating: 8.6, maxRating: 10.6, winPrize: 135000, lossPrize: 48000, promoPrize: 450000, maxScoutStar: 4.0, mythicChance: 0.00, desc: "Starting Tier — Develop your 1.5★–2.0★ Challenger squad & win Playoffs to earn Promotion to Div 2 Premier!" },
-  2: { div: 2, name: "Div 2 · Foundry Premier",  badge: "🥈 DIV 2 · PREMIER",     color: "#38bdf8", minRating: 11.4, maxRating: 13.5, winPrize: 235000, lossPrize: 80000, promoPrize: 750000, maxScoutStar: 4.5, mythicChance: 0.08, desc: "Pro Tier — Face 3.0★–3.5★ contenders & unlock rare 👑 5.0★ Generational Scouts. Win Playoffs → Div 1 Sovereign!" },
-  1: { div: 1, name: "Div 1 · Sovereign League", badge: "👑 DIV 1 · SOVEREIGN",   color: "#facc15", minRating: 14.2, maxRating: 16.6, winPrize: 380000, lossPrize: 120000, promoPrize: 1200000, maxScoutStar: 5.0, mythicChance: 0.16, desc: "Top Flight — Battle 4.0★–5.0★ elite icons for the Sovereign Championship & World Stage!" }
+  3: { div: 3, name: "Div 3 · Kiln Challengers", badge: "🥉 DIV 3 · CHALLENGERS", color: "#fb923c", minRating: 8.4, maxRating: 10.2, winPrize: 135000, lossPrize: 48000, promoPrize: 450000, maxScoutStar: 3.0, mythicChance: 0.00, desc: "Starting Tier — Gritty 1.5★–2.0★ rookies (2.0★–3.0★ ceilings). Win Playoffs → Promote to Div 2 Premier!" },
+  2: { div: 2, name: "Div 2 · Foundry Premier",  badge: "🥈 DIV 2 · PREMIER",     color: "#38bdf8", minRating: 11.2, maxRating: 13.4, winPrize: 235000, lossPrize: 80000, promoPrize: 750000, maxScoutStar: 4.0, mythicChance: 0.03, desc: "Pro Tier — Unlocks 3.5★–4.0★ Pro Scouts & an ultra-rare (3%) shot at a 👑 5.0★ Prodigy. Win Playoffs → Div 1!" },
+  1: { div: 1, name: "Div 1 · Sovereign League", badge: "👑 DIV 1 · SOVEREIGN",   color: "#facc15", minRating: 14.0, maxRating: 16.5, winPrize: 380000, lossPrize: 120000, promoPrize: 1200000, maxScoutStar: 4.5, mythicChance: 0.10, desc: "Top Flight — Hunt rare (10%) 👑 5.0★ Generational Superstars & compete for the Sovereign Championship!" }
 };
 function getDivisionInfo(divNum = null) {
   const d = divNum != null ? divNum : (typeof state !== "undefined" && state && state.division ? state.division : 3);
@@ -2177,19 +2177,19 @@ function buildDefaultState() {
     matchHistory: [],
     honorsLog: [],
     roster: [
-      { id: "p0", name: "Kaelen 'Bastion' Cho", age: 21, curve: "Steady", slot: "OuterIsland", hands: 8, macro: 9, composure: 9, truePeak: 3.0, wage: 115000, pref: "Anchor", pockets: ["ser_bram", "iron_bastion"], trait: "Neutralizer", trueNerves: "Steady", highStakesGames: 5, shotcaller: false, trainProg: 80, trainedThisWeek: false },
-      { id: "p1", name: "Mirek 'Tide' Novak", age: 19, curve: "EarlyPeaker", slot: "Crossroads", hands: 9, macro: 8, composure: 8, truePeak: 3.5, wage: 105000, pref: "Disruptor", pockets: ["storm_drifter", "cinder_blade"], trait: "MapShadow", trueNerves: "Untested", highStakesGames: 1, shotcaller: false, trainProg: 40, trainedThisWeek: false },
-      { id: "p2", name: "Sora 'Aria' Lin", age: 20, curve: "LateBloomer", slot: "CenterPrio", hands: 10, macro: 9, composure: 9, truePeak: 3.5, wage: 125000, pref: "Greedy", pockets: ["chronoweaver", "volt_striker"], trait: "WaveVacuum", trueNerves: "StageFright", highStakesGames: 4, shotcaller: false, trainProg: 55, trainedThisWeek: false },
-      { id: "p3", name: "Vex 'Glass' Rourke", age: 19, curve: "HighVariance", slot: "PrimaryCarry", hands: 10, macro: 8, composure: 8, truePeak: 4.0, wage: 130000, pref: "Hunter", pockets: ["kestrel", "prism_marksman"], trait: "LimitTester", trueNerves: "BrightLights", highStakesGames: 4, shotcaller: false, trainProg: 50, trainedThisWeek: false },
-      { id: "p4", name: "Eleni 'Choir' Vance", age: 24, curve: "LateBloomer", slot: "LowEconSupport", hands: 8, macro: 10, composure: 11, truePeak: 3.0, wage: 115000, pref: "Anchor", pockets: ["cantrix_lyra", "chalice_abbess"], trait: "VocalStabilizer", trueNerves: "Steady", highStakesGames: 6, shotcaller: true, trainProg: 45, trainedThisWeek: false }
+      { id: "p0", name: "Kaelen 'Bastion' Cho", age: 23, curve: "Steady", slot: "OuterIsland", hands: 8, macro: 8, composure: 9, truePeak: 2.0, wage: 110000, pref: "Anchor", colorPref: "White", pockets: ["ser_bram", "iron_bastion"], trait: "Neutralizer", trueNerves: "Steady", highStakesGames: 5, shotcaller: false, trainProg: 80, trainedThisWeek: false },
+      { id: "p1", name: "Mirek 'Tide' Novak", age: 20, curve: "EarlyPeaker", slot: "Crossroads", hands: 8, macro: 8, composure: 8, truePeak: 2.5, wage: 100000, pref: "Disruptor", colorPref: "Red", pockets: ["cinder_blade", "storm_drifter"], trait: "MapShadow", trueNerves: "Untested", highStakesGames: 1, shotcaller: false, trainProg: 40, trainedThisWeek: false },
+      { id: "p2", name: "Sora 'Aria' Lin", age: 21, curve: "Steady", slot: "CenterPrio", hands: 9, macro: 9, composure: 8, truePeak: 2.5, wage: 115000, pref: "Greedy", colorPref: "Generalist", pockets: ["chronoweaver", "volt_striker"], trait: "WaveVacuum", trueNerves: "StageFright", highStakesGames: 4, shotcaller: false, trainProg: 55, trainedThisWeek: false },
+      { id: "p3", name: "Vex 'Glass' Rourke", age: 19, curve: "HighVariance", slot: "PrimaryCarry", hands: 9, macro: 8, composure: 8, truePeak: 3.0, wage: 120000, pref: "Hunter", colorPref: "Green", pockets: ["kestrel", "prism_marksman"], trait: "LimitTester", trueNerves: "BrightLights", highStakesGames: 4, shotcaller: false, trainProg: 50, trainedThisWeek: false },
+      { id: "p4", name: "Eleni 'Choir' Vance", age: 25, curve: "Steady", slot: "LowEconSupport", hands: 8, macro: 9, composure: 10, truePeak: 2.5, wage: 110000, pref: "Anchor", colorPref: "Blue", pockets: ["cantrix_lyra", "chalice_abbess"], trait: "VocalStabilizer", trueNerves: "Steady", highStakesGames: 6, shotcaller: true, trainProg: 45, trainedThisWeek: false }
     ],
     prospects: [
-      { id: "pr0", name: "Juno 'Rook' Park", age: 18, slot: "CenterPrio", trueHands: 11, trueMacro: 10, trueComp: 10, truePeak: 4.0, peak: "A", curve: "LateBloomer", trait: "ObjectiveThief", trueNerves: "StageFright", highStakesGames: 0, depth: 0, fee: 220000, wage: 145000, signed: false, pockets: ["bell_ringer_rook", "volt_striker"] },
-      { id: "pr1", name: "Talia 'Gale' Moroz", age: 20, slot: "LowEconSupport", trueHands: 10, trueMacro: 11, trueComp: 11, truePeak: 3.5, peak: "B+", curve: "Steady", trait: "FunnelEnabler", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 195000, wage: 130000, signed: false, pockets: ["gale_scribe", "tide_cantor"] },
-      { id: "pr2", name: "Darius 'Anvil' Bell", age: 21, slot: "OuterIsland", trueHands: 11, trueMacro: 9, trueComp: 10, truePeak: 3.0, peak: "B", curve: "HighVariance", trait: "TempoMartyr", trueNerves: "StageFright", highStakesGames: 0, depth: 0, fee: 165000, wage: 120000, signed: false, pockets: ["ash_martyr", "ser_bram"] },
-      { id: "pr3", name: "Nadia 'Prism' Reyes", age: 18, slot: "PrimaryCarry", trueHands: 12, trueMacro: 10, trueComp: 9, truePeak: 4.0, peak: "A", curve: "EarlyPeaker", trait: "LimitTester", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 265000, wage: 160000, signed: false, pockets: ["prism_marksman", "kestrel"] },
-      { id: "pr4", name: "Cyrus 'Kiln' Okafor", age: 19, slot: "Crossroads", trueHands: 11, trueMacro: 11, trueComp: 9, truePeak: 3.5, peak: "B+", curve: "LateBloomer", trait: "MapShadow", trueNerves: "Steady", highStakesGames: 0, depth: 0, fee: 205000, wage: 135000, signed: false, pockets: ["cinder_blade", "briarweaver"] },
-      { id: "pr5", name: "Hana 'Silt' Sato", age: 17, slot: "OuterIsland", trueHands: 10, trueMacro: 10, trueComp: 11, truePeak: 3.5, peak: "B+", curve: "LateBloomer", trait: "Neutralizer", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 175000, wage: 120000, signed: false, pockets: ["iron_bastion", "aegis_colossus"] }
+      { id: "pr0", name: "Juno 'Rook' Park", age: 19, slot: "CenterPrio", trueHands: 10, trueMacro: 10, trueComp: 9, truePeak: 3.0, peak: "B+", curve: "LateBloomer", trait: "ObjectiveThief", colorPref: "Generalist", trueNerves: "StageFright", highStakesGames: 0, depth: 0, fee: 185000, wage: 130000, signed: false, pockets: ["bell_ringer_rook", "volt_striker"] },
+      { id: "pr1", name: "Talia 'Gale' Moroz", age: 20, slot: "LowEconSupport", trueHands: 9, trueMacro: 10, trueComp: 10, truePeak: 3.0, peak: "B+", curve: "Steady", trait: "FunnelEnabler", colorPref: "White", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 165000, wage: 120000, signed: false, pockets: ["gale_scribe", "tide_cantor"] },
+      { id: "pr2", name: "Darius 'Anvil' Bell", age: 22, slot: "OuterIsland", trueHands: 10, trueMacro: 9, trueComp: 9, truePeak: 2.5, peak: "B", curve: "HighVariance", trait: "TempoMartyr", colorPref: "Black", trueNerves: "StageFright", highStakesGames: 0, depth: 0, fee: 140000, wage: 110000, signed: false, pockets: ["ash_martyr", "ser_bram"] },
+      { id: "pr3", name: "Nadia 'Prism' Reyes", age: 18, slot: "PrimaryCarry", trueHands: 11, trueMacro: 9, trueComp: 9, truePeak: 3.5, peak: "A", curve: "EarlyPeaker", trait: "LimitTester", colorPref: "Blue", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 255000, wage: 150000, signed: false, pockets: ["prism_marksman", "kestrel"] },
+      { id: "pr4", name: "Cyrus 'Kiln' Okafor", age: 19, slot: "Crossroads", trueHands: 10, trueMacro: 10, trueComp: 9, truePeak: 3.0, peak: "B+", curve: "LateBloomer", trait: "MapShadow", colorPref: "Red", trueNerves: "Steady", highStakesGames: 0, depth: 0, fee: 175000, wage: 125000, signed: false, pockets: ["cinder_blade", "briarweaver"] },
+      { id: "pr5", name: "Hana 'Silt' Sato", age: 18, slot: "OuterIsland", trueHands: 9, trueMacro: 10, trueComp: 10, truePeak: 3.0, peak: "B+", curve: "LateBloomer", trait: "Neutralizer", colorPref: "Generalist", trueNerves: "BrightLights", highStakesGames: 0, depth: 0, fee: 160000, wage: 115000, signed: false, pockets: ["iron_bastion", "aegis_colossus"] }
     ],
     mvpRace: [
       { id: "p3", name: "Vex 'Glass' Rourke", club: "Sovereign Five", slot: "PrimaryCarry", champId: "kestrel", pts: 3, mvps: 1, honors: 1, isPlayer: true },
@@ -2479,13 +2479,13 @@ const CLUB_ENCOUNTERS = [
         const slot = SLOTS[Math.floor(Math.random() * SLOTS.length)];
         const pool = CHAMPIONS.filter(c => (c.slots || []).includes(slot));
         const p1 = (pool[0] || CHAMPIONS[0]).id, p2 = (pool[1] || CHAMPIONS[1]).id;
-        const baseStat = div.div === 1 ? 16 : div.div === 2 ? 13 : 11;
-        const peakStar = div.div === 1 ? 5.0 : div.div === 2 ? 4.5 : 4.0;
+        const baseStat = div.div === 1 ? 16 : div.div === 2 ? 12 : 10;
+        const peakStar = div.div === 1 ? 5.0 : div.div === 2 ? 4.0 : 3.0;
         const prodigy = {
           id: "prodigy_" + Date.now(), name: "Kai 'Sovereign' Jin", slot, age: 18,
           trueHands: baseStat + 1, trueMacro: baseStat, trueComp: baseStat, truePeak: peakStar,
           curve: "EarlyPeaker", trait: "ObjectiveThief", trueNerves: "BrightLights", highStakesGames: 0,
-          pockets: [p1, p2], depth: 1, fee: div.div === 1 ? 820000 : div.div === 2 ? 460000 : 285000, wage: div.div === 1 ? 310000 : 185000, signed: false
+          pockets: [p1, p2], depth: 1, fee: div.div === 1 ? 820000 : div.div === 2 ? 420000 : 210000, wage: div.div === 1 ? 310000 : 155000, signed: false
         };
         state.prospects.unshift(prodigy);
         if (state.prospects.length > 8) state.prospects.pop();
@@ -2738,7 +2738,10 @@ function renderClubHQ() {
           <div class="sub" style="margin-top:4px">Growth <strong style="color:${willLevel && !p.trainedThisWeek ? "#4ade80" : "var(--bone)"}">${p.trainProg}%</strong> → +1 ${focus} <span class="prog-bar"><span class="prog-fill" style="width:${p.trainProg}%"></span></span></div>
         </div>
         <div>
-          <div style="margin-bottom:4px"><span class="badge badge-gold hover-hint" onmouseenter="showPrefTooltip(event, '${p.pref}')" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">${p.pref}</span></div>
+          <div style="margin-bottom:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+            <span class="badge badge-gold hover-hint" onmouseenter="showPrefTooltip(event, '${p.pref}')" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">${p.pref}</span>
+            ${renderColorPrefBadge(p)}
+          </div>
           <div class="sub" style="display:flex;flex-wrap:wrap;gap:4px">${pocketHtml}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
@@ -2802,6 +2805,11 @@ function setShotcaller(idx) {
   renderClubHQ();
 }
 
+function getPlayerStatCap(p) {
+  const pk = (p && p.truePeak) ? p.truePeak : 2.5;
+  return Math.min(20, Math.max(10, Math.round(6.5 + (pk - 1.0) * 3.125 + 1.0)));
+}
+
 function trainPlayer(idx) {
   const p = state.roster[idx];
   if (!p || p.trainedThisWeek) return;
@@ -2811,14 +2819,24 @@ function trainPlayer(idx) {
   p.trainProg += 25;
   if (p.trainProg >= 100) {
     p.trainProg -= 100;
+    const statCap = getPlayerStatCap(p);
     const focus = (state.trainFocus && state.trainFocus[idx]) || "Hands";
     let boosted = "Hands -> " + p.hands;
-    if (focus === "Macro") { p.macro = Math.min(20, p.macro + 1); boosted = "Macro -> " + p.macro; }
-    else if (focus === "Composure") { p.composure = Math.min(20, p.composure + 1); boosted = "Composure -> " + p.composure; }
-    else { p.hands = Math.min(20, p.hands + 1); boosted = "Hands -> " + p.hands; }
+    let hitCap = false;
+    if (focus === "Macro") {
+      if (p.macro < statCap) { p.macro = Math.min(statCap, p.macro + 1); boosted = "Macro -> " + p.macro; }
+      else { hitCap = true; boosted = `Macro at PA Cap (${statCap})`; }
+    } else if (focus === "Composure") {
+      if (p.composure < statCap) { p.composure = Math.min(statCap, p.composure + 1); boosted = "Composure -> " + p.composure; }
+      else { hitCap = true; boosted = `Composure at PA Cap (${statCap})`; }
+    } else {
+      if (p.hands < statCap) { p.hands = Math.min(statCap, p.hands + 1); boosted = "Hands -> " + p.hands; }
+      else { hitCap = true; boosted = `Hands at PA Cap (${statCap})`; }
+    }
     state.pendingForkPlayerIdx = idx;
-    document.getElementById("growth-fork-desc").textContent =
-      `${p.name} reached a Career Growth Milestone (+1 ${boosted})! Choose a permanent development fork:`;
+    document.getElementById("growth-fork-desc").textContent = hitCap
+      ? `${p.name} reached their ${(p.truePeak || 2.5).toFixed(1)}★ Potential Ceiling (${boosted})! You can still claim a Milestone Fork (or scout a higher-ceiling upgrade):`
+      : `${p.name} reached a Career Growth Milestone (+1 ${boosted} · Cap ${statCap})! Choose a permanent development fork:`;
     document.getElementById("growth-fork-modal").classList.remove("hidden");
   }
   saveCareer();
@@ -2914,7 +2932,7 @@ function renderScouting() {
               <span><span class="badge ${pr.depth === 2 ? "badge-green" : pr.depth === 1 ? "badge-gold" : ""}" data-testid="scout-depth-${idx}">${depthLabel}</span> <span class="sub">${pips}</span></span>
             </div>
             <div class="sub">${slotLabel(pr.slot)} — Age ${pr.age || 19} — Wage ${formatMoney(pr.wage || 200000)}</div>
-            <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${traitTxt} ${nervesTxt}</div>
+            <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${traitTxt} ${nervesTxt} ${renderColorPrefBadge(pr)}</div>
           </div>
         </div>
         <div class="scout-card-mid">
@@ -3022,8 +3040,14 @@ function refreshScoutShortlist() {
     const pa = isMythicRoll
       ? 5.0
       : toHalfStars(Math.min(div.maxScoutStar, Math.max(ca + 0.5, ca + 0.5 + Math.floor(rng() * 3) * 0.5)));
-    const c1 = CHAMPIONS[Math.floor(rng() * CHAMPIONS.length)].id;
-    const c2 = CHAMPIONS[Math.floor(rng() * CHAMPIONS.length)].id;
+    const colorPrefs = ["Red", "White", "Green", "Blue", "Black"];
+    const colorPref = rng() < 0.28 ? "Generalist" : colorPrefs[Math.floor(rng() * colorPrefs.length)];
+    const alignedPool = colorPref === "Generalist" ? CHAMPIONS : CHAMPIONS.filter(ch => ch.color === colorPref);
+    const pickPool = alignedPool.length ? alignedPool : CHAMPIONS;
+    const c1 = pickPool[Math.floor(rng() * pickPool.length)].id;
+    const c2Pool = colorPref === "Generalist" ? CHAMPIONS : (rng() < 0.65 ? pickPool : CHAMPIONS);
+    let c2 = c2Pool[Math.floor(rng() * c2Pool.length)].id;
+    if (c2 === c1) c2 = CHAMPIONS[(CHAMPIONS.findIndex(ch => ch.id === c1) + 5) % CHAMPIONS.length].id;
     const mythicBuyout = isMythicRoll ? (div.div === 1 ? 980000 : 680000) : (125000 + Math.round(pa * 45000) + (3 - div.div) * 65000);
     return {
       id: `pr_${state.scoutPoolSeed}_${idx}`,
@@ -3033,12 +3057,13 @@ function refreshScoutShortlist() {
       peak: pa >= 5 ? "S+" : pa >= 4.5 ? "S" : pa >= 4 ? "A+" : pa >= 3.5 ? "A" : "B+",
       curve: curves[Math.floor(rng() * curves.length)],
       trait: traits[Math.floor(rng() * traits.length)],
+      colorPref,
       trueNerves: nervesPool[Math.floor(rng() * nervesPool.length)],
       highStakesGames: 0, depth: 0,
       fee: mythicBuyout,
       wage: isMythicRoll ? 310000 : (95000 + Math.round(ca * 32000)),
       signed: false,
-      pockets: c1 === c2 ? [c1, "ser_bram"] : [c1, c2]
+      pockets: [c1, c2]
     };
   });
   saveCareer();
@@ -3056,8 +3081,8 @@ function signProspect(idx) {
   state.roster[slotIdx] = {
     id: pr.id, name: pr.name, age: pr.age || 19, curve: pr.curve || "Steady", slot: pr.slot,
     hands: pr.trueHands, macro: pr.trueMacro, composure: pr.trueComp,
-    truePeak: pr.truePeak || 4.5, wage: pr.wage || 210000,
-    pref: "Hunter", pockets: [...pr.pockets], trait: pr.trait,
+    truePeak: pr.truePeak || 3.5, wage: pr.wage || 160000,
+    pref: "Hunter", colorPref: getPlayerColorPref(pr), pockets: [...pr.pockets], trait: pr.trait,
     trueNerves: pr.trueNerves, highStakesGames: 0,
     shotcaller: wasShotcaller, trainProg: 0, trainedThisWeek: false
   };
@@ -3388,8 +3413,8 @@ function toggleEndCompWR() {
 }
 
 function computeCompMatchupWR(blueIds, redIds) {
-  const bChamps = (blueIds || []).map(id => CHAMP_BY_ID[id]).filter(Boolean);
-  const rChamps = (redIds || []).map(id => CHAMP_BY_ID[id]).filter(Boolean);
+  const bChamps = (blueIds || []).map((id, i) => id ? getEffectiveChampObj(id, "Blue", i) : null).filter(Boolean);
+  const rChamps = (redIds || []).map((id, i) => id ? getEffectiveChampObj(id, "Red", i) : null).filter(Boolean);
   if (!bChamps.length || !rChamps.length) return { blueWr: 50.0, redWr: 50.0, colorEdge: 0, patchEdge: 0, comboEdge: 0, pocketEdge: 0, blueId: computeCompIdentity(bChamps), redId: computeCompIdentity(rChamps) };
   // 1. Pairwise 5x5 Color Theme Matchup Edge
   let pairSum = 0, pairCnt = 0;
@@ -3400,17 +3425,28 @@ function computeCompMatchupWR(blueIds, redIds) {
   const rPatch = rChamps.reduce((s, c) => s + getChampPatchWR(c), 0) / rChamps.length;
   const patchEdge = (bPatch - rPatch) * 0.72;
   // 3. Hook Combo & Comp Identity Edge
-  const bProf = computeTeamProfile(blueIds);
-  const rProf = computeTeamProfile(redIds);
+  const bProf = computeTeamProfile(blueIds, "Blue");
+  const rProf = computeTeamProfile(redIds, "Red");
   const comboEdge = (bProf.combos.length - rProf.combos.length) * 1.6;
   const blueId = computeCompIdentity(bChamps);
   const redId  = computeCompIdentity(rChamps);
   const idScore = id => id.kind === "mono" || id.kind === "dual" ? 1.4 : id.kind === "prism" ? 0.9 : 0;
   const idEdge = idScore(blueId) - idScore(redId);
-  // 4. Roster Pocket Edge (for Blue)
-  let pockets = 0;
-  (blueIds || []).forEach((id, i) => { if (id && state.roster[i]?.pockets?.includes(id)) pockets++; });
-  const pocketEdge = pockets * 0.65;
+  // 4. Roster Pocket, Color Preference & Shapeshifter Stance Edge (for Blue)
+  let pockets = 0, comfortPts = 0;
+  (blueIds || []).forEach((id, i) => {
+    if (!id) return;
+    const pl = state.roster[i];
+    const eff = getEffectiveChampObj(id, "Blue", i);
+    if (pl?.pockets?.includes(id)) pockets++;
+    const pref = getPlayerColorPref(pl);
+    if (eff) {
+      if (pref === "Generalist") comfortPts += 0.35;
+      else if (pref === eff.color) comfortPts += 0.55;
+      if (eff.stanceShifted && pref !== "Generalist") comfortPts -= 0.45;
+    }
+  });
+  const pocketEdge = pockets * 0.65 + comfortPts;
   const blueWr = +clamp(50.0 + colorEdge + patchEdge + comboEdge + idEdge + pocketEdge, 37.5, 62.5).toFixed(1);
   return {
     blueWr,
@@ -4066,6 +4102,8 @@ function startNextMatch() {
     redBans: [],
     bluePicks: [null, null, null, null, null],
     redPicks: [null, null, null, null, null],
+    blueStyleOverrides: [null, null, null, null, null],
+    redStyleOverrides: [null, null, null, null, null],
     blueCores: ["aegis_plating", "tremor_capacitor", "overclock_prism", "shatter_lens", "wardens_vow"],
     redCores: ["aegis_plating", "flank_thrusters", "ricochet_coil", "shatter_lens", "resonance_beacon"],
     blueSpoils: { flankPriority: false, pitTerritory: false, visionControl: false, carryBounty: false },
@@ -4479,6 +4517,71 @@ const COLOR_THEMES = {
   Blue:  { icon: "❄", name: "Blue",  shortStyle: "Control",   theme: "Zone & Control",    hex: "#38bdf8", bg: "linear-gradient(105deg, rgba(18,84,128,0.92), rgba(14,28,44,0.96))", pillBg: "#0e3854", pillTxt: "#7dd3fc" },
   Black: { icon: "☠", name: "Black", shortStyle: "Pick",      theme: "Pick & Lockdown",   hex: "#c084fc", bg: "linear-gradient(105deg, rgba(84,32,118,0.92), rgba(26,14,36,0.96))",  pillBg: "#381552", pillTxt: "#e9d5ff" }
 };
+
+// Player Color Specialization & Generalist Metadata (generally aligned with pockets; Generalists flex freely)
+const COLOR_PREF_META = {
+  Red:        { icon: "🔥", label: "Red Pref",   color: "#fca5a5", bg: "#4a1214", border: "#ef4444", desc: "+3% combat power on 🔥 Red Engage picks (aligned with pockets)." },
+  White:      { icon: "☀",  label: "White Pref", color: "#fef08a", bg: "#3f3216", border: "#f5e6c4", desc: "+3% combat power on ☀ White Disengage/Peel picks (aligned with pockets)." },
+  Green:      { icon: "🌿", label: "Green Pref", color: "#86efac", bg: "#10351f", border: "#4ade80", desc: "+3% combat power on 🌿 Green Poke/Sustain picks (aligned with pockets)." },
+  Blue:       { icon: "❄",  label: "Blue Pref",  color: "#7dd3fc", bg: "#0e314a", border: "#38bdf8", desc: "+3% combat power on ❄ Blue Zone/Control picks (aligned with pockets)." },
+  Black:      { icon: "☠",  label: "Black Pref", color: "#e9d5ff", bg: "#311247", border: "#c084fc", desc: "+3% combat power on ☠ Black Pick/Lockdown picks (aligned with pockets)." },
+  Generalist: { icon: "🌈", label: "Generalist", color: "#fde68a", bg: "#2b2040", border: "#f59e0b", desc: "Flexible pro: +2% comfort on ANY color & halves the -2.5% Shapeshifter alt-stance tax to -1.25%!" }
+};
+function getPlayerColorPref(p) {
+  if (p && p.colorPref && COLOR_PREF_META[p.colorPref]) return p.colorPref;
+  const pk = p && p.pockets && p.pockets[0] && CHAMP_BY_ID[p.pockets[0]];
+  return pk ? pk.color : "Generalist";
+}
+function renderColorPrefBadge(p) {
+  const pref = getPlayerColorPref(p);
+  const m = COLOR_PREF_META[pref] || COLOR_PREF_META.Generalist;
+  return `<span class="badge hover-hint" style="background:${m.bg};color:${m.color};border-color:${m.border};font-size:10px" onmouseenter="showInfoTooltip(event, '${m.icon} Player Style: ${m.label}', '<div class=\'qol-kit-row\' style=\'border-left-color:${m.border}\'>${m.desc}</div>', '${m.border}')" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()">${m.icon} ${m.label}</span>`;
+}
+
+// LS / MTG-Inspired Dual-Color Shapeshifters (10 symmetric Flex chameleons: 2 base & 2 alt per color!)
+// LP-Optimal Balance Guardrail (66.8% Pure / 33.2% Shapeshifter Nash Mix): -1.0% base flex budget + -2.5% alt-stance tax (halved to -1.25% by 🌈 Generalists).
+const SHAPESHIFTER_STANCES = {
+  ser_bram:       { alt: "Blue",  primaryDesc: "Gate Peel & Protect Carry",      altDesc: "Fissure Zone-Lock Anchor" },
+  gale_scribe:    { alt: "Green", primaryDesc: "Gale Peel & Disengage",          altDesc: "Long-Range Wind Siege Poke" },
+  prism_marksman: { alt: "Green", primaryDesc: "Beam Zone Control Carry",        altDesc: "Long-Range Artillery Poke" },
+  iron_bastion:   { alt: "Red",   primaryDesc: "Choke-Wall Zone Anchor",         altDesc: "Flash-Slam Hard Engage" },
+  chronoweaver:   { alt: "White", primaryDesc: "Time-Loop Poke & Sustain",       altDesc: "Chrono-Revive Disengage Enabler" },
+  briarweaver:    { alt: "Black", primaryDesc: "Artillery Turret Poke",          altDesc: "Thorn-Snare Isolation Pick" },
+  cinder_blade:   { alt: "Black", primaryDesc: "Teamfight Dive Engage",          altDesc: "Side-Lane Isolation Pick" },
+  volt_striker:   { alt: "White", primaryDesc: "Flash-Burst Dive Engage",        altDesc: "Static Counter-Peel Disengage" },
+  ash_martyr:     { alt: "Red",   primaryDesc: "Deficit Deathknell Pick",        altDesc: "Hard-Engage Dive Bomb" },
+  countess_zero:  { alt: "Blue",  primaryDesc: "Debt-Auction Isolation Pick",    altDesc: "Ledger-Field Zone Control" }
+};
+function getChampShapeshift(champId) { return SHAPESHIFTER_STANCES[champId] || null; }
+function getChampEffectiveColor(c, side = null, slotIdx = -1) {
+  if (!c) return "Blue";
+  if (side && slotIdx >= 0 && state && state.match) {
+    const arr = side === "Blue" ? state.match.blueStyleOverrides : state.match.redStyleOverrides;
+    const ov = arr && arr[slotIdx];
+    const sh = SHAPESHIFTER_STANCES[c.id];
+    if (ov && sh && (ov === c.color || ov === sh.alt)) return ov;
+  }
+  return c.color;
+}
+function getEffectiveChampObj(champId, side = null, slotIdx = -1) {
+  const c = typeof champId === "string" ? CHAMP_BY_ID[champId] : champId;
+  if (!c) return null;
+  const effCol = getChampEffectiveColor(c, side, slotIdx);
+  if (effCol === c.color) return c;
+  return { ...c, color: effCol, baseColor: c.color, stanceShifted: true };
+}
+function toggleBlueChampStyle(slotIdx) {
+  const m = state && state.match;
+  if (!m || !m.bluePicks || !m.bluePicks[slotIdx]) return;
+  const c = CHAMP_BY_ID[m.bluePicks[slotIdx]];
+  const sh = c && SHAPESHIFTER_STANCES[c.id];
+  if (!sh) return;
+  SoundEngine.ui();
+  if (!m.blueStyleOverrides) m.blueStyleOverrides = [null, null, null, null, null];
+  const cur = m.blueStyleOverrides[slotIdx] || c.color;
+  m.blueStyleOverrides[slotIdx] = (cur === c.color) ? sh.alt : c.color;
+  renderDraft();
+}
 
 const CORE_PLAIN_MAP = {
   aegis_plating:       "🛡 Aegis Plating — +Armor & Block",
@@ -5014,6 +5117,11 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
     const bestC = rankedCols[0], hardC = rankedCols[rankedCols.length - 1];
     matchupHtml = `<div class="qol-kit-row" style="border-left-color:${pwCol}"><strong>📊 Patch WR: <span style="color:${pwCol}">${patchWr.toFixed(1)}%</span></strong> · <span style="color:#86efac">Beats ${COLOR_THEMES[bestC.k].icon}${bestC.k} (${COLOR_THEMES[bestC.k].shortStyle})</span> · <span style="color:#fca5a5">Weak vs ${COLOR_THEMES[hardC.k].icon}${hardC.k} (${COLOR_THEMES[hardC.k].shortStyle})</span></div>`;
   }
+  const sh = getChampShapeshift(c.id);
+  const altTh = sh ? (COLOR_THEMES[sh.alt] || COLOR_THEMES.Blue) : null;
+  const shapeHtml = sh
+    ? `<div class="qol-kit-row" style="border-left-color:${altTh.hex};background:linear-gradient(90deg,rgba(24,20,40,0.85),rgba(14,18,30,0.85))"><strong style="color:#e879f9">🎭 SHAPESHIFTER (${th.icon}${c.color} ⇄ ${altTh.icon}${sh.alt}):</strong><br/><span class="sub" style="font-size:10px;color:#e2e8f0"><strong>${th.icon} ${c.color}:</strong> ${sh.primaryDesc} · <strong>${altTh.icon} ${sh.alt}:</strong> ${sh.altDesc}</span><br/><span class="sub" style="font-size:9.5px;color:#fde047">Toggle stance in Draft! -1% base flex budget; alt-stance -2.5% (halved to -1.25% for 🌈 Generalists).</span></div>`
+    : "";
   const flexHtml = isFlex
     ? `<div class="qol-kit-row" style="border-left-color:#38bdf8"><strong>🔀 FLEX PICK (${slotList.length} Lanes: ${roles}):</strong> Safe early/blind pick — slots cleanly into multiple lanes &amp; identities.</div>`
     : "";
@@ -5039,6 +5147,7 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px">
           <span class="qol-color-pill" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex}">${th.icon} ${th.name} = ${th.theme}</span>
+          ${sh ? `<span class="qol-color-pill" style="background:${altTh.pillBg};color:${altTh.pillTxt};border-color:${altTh.hex}">🎭 ⇄ ${altTh.icon} ${sh.alt}</span>` : ""}
           <span class="badge" style="font-size:10px">${isFlex ? "🔀 " : ""}${roles} · ${pb.isMelee ? "⚔ Melee" : "◎ Ranged"}</span>
         </div>
       </div>
@@ -5053,6 +5162,7 @@ function showChampTooltip(ev, champId, coreId = null, liveUnit = null) {
     </div>
     <div class="qol-body">
       ${pocketHtml}
+      ${shapeHtml}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-bottom:6px;background:rgba(8,6,10,0.8);border:1.5px solid var(--ink);padding:5px 7px;font-size:11px">
         <div>🛡 Tank &nbsp;${renderStarStr(stars.tank, "#38bdf8")}</div>
         <div>⚔ Damage &nbsp;${renderStarStr(stars.dmg, "#fb7185")}</div>
@@ -5427,6 +5537,11 @@ function swapBlueSlot(idx) {
   const tmpP = m.bluePicks[src];
   m.bluePicks[src] = m.bluePicks[idx];
   m.bluePicks[idx] = tmpP;
+  if (m.blueStyleOverrides) {
+    const tmpOv = m.blueStyleOverrides[src];
+    m.blueStyleOverrides[src] = m.blueStyleOverrides[idx];
+    m.blueStyleOverrides[idx] = tmpOv;
+  }
   if (m.blueManualCore) { m.blueManualCore[src] = false; m.blueManualCore[idx] = false; }
   swapSourceSlot = -1;
   assignSmartCoresForSide(m, "Blue");
@@ -5443,14 +5558,16 @@ function onCoreChange(idx, coreId) {
   renderDraft();
 }
 
-function computeTeamProfile(pickArr) {
+function computeTeamProfile(pickArr, side = null) {
   let tank = 0, dmg = 0, engage = 0, disengage = 0;
   const colors = {};
   const hookPairs = {};
-  const picked = (pickArr || []).filter(Boolean);
-  picked.forEach(id => {
-    const c = CHAMP_BY_ID[id];
+  let pickedCount = 0;
+  (pickArr || []).forEach((id, i) => {
+    if (!id) return;
+    const c = side ? getEffectiveChampObj(id, side, i) : CHAMP_BY_ID[id];
     if (!c) return;
+    pickedCount++;
     const s = getChampStarRatings(c);
     tank += s.tank; dmg += s.dmg; engage += s.engage; disengage += s.disengage;
     colors[c.color] = (colors[c.color] || 0) + 1;
@@ -5459,12 +5576,11 @@ function computeTeamProfile(pickArr) {
       if (c.hookRole === "Producer") hookPairs[c.hook].p++; else hookPairs[c.hook].c++;
     }
   });
-  const scale = picked.length ? Math.min(5, Math.round(tank / 3.2)) : 0;
   return {
-    tank: picked.length ? Math.min(5, Math.round(tank / 3.2)) : 0,
-    dmg: picked.length ? Math.min(5, Math.round(dmg / 3.4)) : 0,
-    engage: picked.length ? Math.min(5, Math.round(engage / 3.2)) : 0,
-    disengage: picked.length ? Math.min(5, Math.round(disengage / 3.2)) : 0,
+    tank: pickedCount ? Math.min(5, Math.round(tank / 3.2)) : 0,
+    dmg: pickedCount ? Math.min(5, Math.round(dmg / 3.4)) : 0,
+    engage: pickedCount ? Math.min(5, Math.round(engage / 3.2)) : 0,
+    disengage: pickedCount ? Math.min(5, Math.round(disengage / 3.2)) : 0,
     colors,
     combos: Object.entries(hookPairs).filter(([, v]) => v.p > 0 && v.c > 0).map(([k]) => k)
   };
@@ -5527,9 +5643,9 @@ function renderDraft() {
   }
 
   // Live Blue 4-Star Comp Balance Meter (NO overpowered Draft WR % cheat bar!)
-  const blueProf = computeTeamProfile(m.bluePicks);
-  const redProf = computeTeamProfile(m.redPicks);
-  const redChampsLive = (m.redPicks || []).filter(Boolean).map(id => CHAMP_BY_ID[id]).filter(Boolean);
+  const blueProf = computeTeamProfile(m.bluePicks, "Blue");
+  const redProf = computeTeamProfile(m.redPicks, "Red");
+  const redChampsLive = (m.redPicks || []).map((id, i) => id ? getEffectiveChampObj(id, "Red", i) : null).filter(Boolean);
   let pocketMatches = 0;
   m.bluePicks.forEach((id, i) => { if (id && state.roster[i]?.pockets.includes(id)) pocketMatches++; });
   const pips = (val, cls) => `<span class="comp-pips">${[0,1,2,3,4].map(n => `<span class="comp-pip ${n < val ? "on " + cls : ""}"></span>`).join("")}</span>`;
@@ -5560,7 +5676,7 @@ function renderDraft() {
     (done && showEndCompWR ? `<div style="width:100%;margin-top:4px">${renderCompWrBreakdownHtml(m.bluePicks, m.redPicks)}</div>` : "");
 
   // Blue Side Aggregated Color, Named Multi-Color Identity & Synergy Summary right above Blue Picks!
-  const blueChampsLive = (m.bluePicks || []).map(id => CHAMP_BY_ID[id]).filter(Boolean);
+  const blueChampsLive = (m.bluePicks || []).map((id, i) => id ? getEffectiveChampObj(id, "Blue", i) : null).filter(Boolean);
   const blueId = computeCompIdentity(blueChampsLive);
   const blueColorEntries = Object.entries(blueProf.colors).sort((a, b) => b[1] - a[1]);
   const blueColorChips = blueColorEntries.map(([col, cnt]) => {
@@ -5671,12 +5787,17 @@ function renderDraft() {
     }
   }
 
-  // Blue Picks — Free-Order Clickable/Hoverable Lanes + Explicit 2-Click Swap + Subtle Auto-Equipped Item Readout!
+  // Blue Picks — Free-Order Clickable/Hoverable Lanes + Explicit 2-Click Swap + Shapeshifter Stance Toggle + Player Color Pref!
   document.getElementById("blue-picks-col").innerHTML = SLOTS.map((slot, i) => {
     const cid = m.bluePicks[i];
-    const c = cid ? CHAMP_BY_ID[cid] : null;
+    const baseC = cid ? CHAMP_BY_ID[cid] : null;
+    const c = cid ? getEffectiveChampObj(cid, "Blue", i) : null;
+    const sh = baseC ? getChampShapeshift(baseC.id) : null;
     const pl = state.roster[i];
+    const plPref = getPlayerColorPref(pl);
+    const plPrefMeta = COLOR_PREF_META[plPref] || COLOR_PREF_META.Generalist;
     const isPocket = !!(c && pl && pl.pockets.includes(c.id));
+    const isPrefMatch = !!(c && (plPref === "Generalist" || plPref === c.color));
     const port = c ? getChampPortrait(c) : "";
     const th = c ? (COLOR_THEMES[c.color] || COLOR_THEMES.Blue) : null;
     const isTarget = isBluePickTurn && i === activeSlotIdx && !c;
@@ -5691,22 +5812,44 @@ function renderDraft() {
         : (isTarget
             ? `<span class="badge badge-gold" style="font-size:9px;cursor:pointer" onclick="selectDraftLane(${i})">◀ TARGET</span>`
             : `<button class="btn btn-xs" data-testid="btn-swap-slot-${i}" onclick="swapBlueSlot(${i})" ${!c ? "disabled" : ""} title="Click, then click another lane to swap positions">⇄ Swap</button>`);
+    let stanceBtnHtml = "";
+    if (c && sh) {
+      const baseTh = COLOR_THEMES[baseC.color] || COLOR_THEMES.Blue;
+      const altTh = COLOR_THEMES[sh.alt] || COLOR_THEMES.White;
+      const shifted = !!c.stanceShifted;
+      const freeShift = plPref === "Generalist";
+      stanceBtnHtml = `<div style="margin:3px 0 4px;display:flex;align-items:center;gap:4px">
+        <button type="button" class="btn btn-xs ${shifted ? "btn-gold" : ""}" data-testid="btn-shapeshift-${i}" onclick="toggleBlueChampStyle(${i})"
+          style="width:100%;font-size:9.5px;padding:2px 5px;border-color:${shifted ? altTh.hex : baseTh.hex};background:${shifted ? altTh.pillBg : "rgba(18,16,32,0.9)"};color:${shifted ? "#fff" : "#e9d5ff"}"
+          title="Click to flip Shapeshifter playstyle (${baseC.color}: ${sh.primaryDesc} ⇄ ${sh.alt}: ${sh.altDesc})">
+          🎭 ${shifted ? `${altTh.icon} ${sh.alt} Alt` : `${baseTh.icon} ${baseC.color} Base`} ⇄ ${shifted ? `${baseTh.icon}${baseC.color}` : `${altTh.icon}${sh.alt}`}
+          <span style="opacity:0.85;margin-left:3px">(${shifted ? (freeShift ? "🌈-1.25%" : "-2.5%") : "base"})</span>
+        </button>
+      </div>`;
+    }
+    const prefTag = c
+      ? (isPrefMatch
+          ? `<span style="font-size:9px;color:${plPref === "Generalist" ? "#fde68a" : "#86efac"};font-weight:800;margin-left:4px" title="${plPrefMeta.desc}">${plPref === "Generalist" ? "🌈+2%" : plPrefMeta.icon + "+3%"}</span>`
+          : "")
+      : "";
     return `
       <div class="slot-box blue-side ${isTarget || isSwapSrc ? "active-turn" : ""}" style="${th ? "border-left:4px solid " + th.hex : ""}${isSwapDst ? ";outline:1.5px dashed #38bdf8" : ""}"
         onmouseenter="hoverDraftLane(${i})">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:11px;color:var(--brass-bright);cursor:pointer" title="Click to target ${roleShort} picks" onclick="selectDraftLane(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <span style="font-size:11px;color:var(--brass-bright);cursor:pointer;display:flex;align-items:center;gap:3px;min-width:0" title="Click to target ${roleShort} picks · ${plPrefMeta.label}: ${plPrefMeta.desc}" onclick="selectDraftLane(${i})">
             <strong>${roleShort}</strong> <span class="sub">· ${pl ? pl.name.split(" ")[0] : ""}</span>
+            <span style="font-size:9.5px;padding:0 3px;border-radius:2px;background:${plPrefMeta.bg};color:${plPrefMeta.color};border:1px solid ${plPrefMeta.border}88">${plPrefMeta.icon}</span>
           </span>
           ${swapBtnHtml}
         </div>
-        <div style="display:flex;align-items:center;gap:8px;margin:5px 0 ${c ? "4px" : "0"};cursor:${c ? "default" : "pointer"}" ${c ? "" : `onclick="selectDraftLane(${i})"`}>
+        <div style="display:flex;align-items:center;gap:8px;margin:5px 0 ${c ? "3px" : "0"};cursor:${c ? "default" : "pointer"}" ${c ? "" : `onclick="selectDraftLane(${i})"`}>
           ${port ? `<img class="spr-thumb" style="width:36px;height:36px;border-color:${th.hex}" src="${port}" alt="" onmouseenter="showChampTooltip(event, '${c.id}', state.match.blueCores[${i}])" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()" />` : `<div style="width:36px;height:36px;background:#0a0b0f;border:1px dashed ${isTarget ? "var(--brass-bright)" : "rgba(200,164,93,0.28)"};flex-shrink:0"></div>`}
           <div style="min-width:0;flex:1">
-            <div style="font-family:var(--font-display);font-weight:700;font-size:12px;color:${c ? "var(--text)" : "var(--muted)"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c ? `${th.icon} ${c.name.split(",")[0]}` : (isTarget ? "Pick any hero →" : "Open (click to focus)")}</div>
-            ${isPocket ? `<span class="badge badge-gold">★ ${pl ? pl.name.split(" ")[0] + "'s " : ""}Pocket</span>` : (c ? `<span class="sub">${getChampActionTag(c)}</span>` : "")}
+            <div style="font-family:var(--font-display);font-weight:700;font-size:12px;color:${c ? "var(--text)" : "var(--muted)"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c ? `${th.icon} ${c.name.split(",")[0]}${prefTag}` : (isTarget ? "Pick any hero →" : "Open (click to focus)")}</div>
+            ${isPocket ? `<span class="badge badge-gold">★ ${pl ? pl.name.split(" ")[0] + "'s " : ""}Pocket</span>` : (c ? `<span class="sub">${sh && c.stanceShifted ? sh.altDesc : getChampActionTag(c)}</span>` : "")}
           </div>
         </div>
+        ${stanceBtnHtml}
         ${c ? `<div style="display:flex;align-items:center;gap:4px;opacity:0.82" title="Auto-equipped optimal item (optional override)" onmouseenter="showCoreTooltip(event, state.match.blueCores[${i}])" onmousemove="moveQolTooltip(event)" onmouseleave="hideQolTooltip()"><span class="sub" style="font-size:9px;font-weight:700;color:var(--muted);white-space:nowrap">⚙ Auto:</span><select style="flex:1;min-width:0;font-size:9.5px;padding:1px 3px;background:rgba(10,12,18,0.65);color:var(--bone-dim);border:1px solid rgba(200,164,93,0.18)" data-testid="core-select-${i}" onchange="onCoreChange(${i}, this.value)">${coreOpts}</select></div>` : ""}
       </div>
     `;
@@ -5715,7 +5858,7 @@ function renderDraft() {
   // Red Enemy Picks — Color-Coded Theme Bars + Plain "What It Does" Tags!
   document.getElementById("red-picks-col").innerHTML = SLOTS.map((slot, i) => {
     const cid = m.redPicks[i];
-    const c = cid ? CHAMP_BY_ID[cid] : null;
+    const c = cid ? getEffectiveChampObj(cid, "Red", i) : null;
     const port = c ? getChampPortrait(c) : "";
     const th = c ? (COLOR_THEMES[c.color] || COLOR_THEMES.Red) : null;
     const roleShort = ROLE_SHORT_MAP[slot];
@@ -5736,7 +5879,7 @@ function renderDraft() {
     `;
   }).join("");
 
-  // Clear Row 1: Role + Flex + OP Tier + Matchup WR + Prep + Pockets + Combos
+  // Clear Row 1: Role + Flex + Shapeshifters + OP Tier + Matchup WR + Prep + Pockets + Combos
   const prepSet = new Set(Array.isArray(state.draftPrep) ? state.draftPrep : []);
   const filterBar = document.getElementById("draft-filter-pills");
   if (filterBar) {
@@ -5748,6 +5891,7 @@ function renderDraft() {
       ["ADC", "Adc"],
       ["SUP", "Sup"],
       ["FLEX", "🔀 Flex"],
+      ["SHIFT", "🎭 Shapeshift"],
       ["OP", "🔥 S/S+ OP"],
       ["BEST_WR", "📈 Best WR"],
       ["PREP", `📌 Prep${prepSet.size ? " (" + prepSet.size + ")" : ""}`],
@@ -5776,10 +5920,12 @@ function renderDraft() {
 
   const allPockets = new Set(state.roster.flatMap(r => r.pockets));
   let filtered = CHAMPIONS.filter(c => {
-    if (draftColorFilter !== "ALL" && c.color !== draftColorFilter) return false;
+    const sh = getChampShapeshift(c.id);
+    if (draftColorFilter !== "ALL" && c.color !== draftColorFilter && (!sh || sh.alt !== draftColorFilter)) return false;
     if (draftFilter === "POCKET" && !allPockets.has(c.id)) return false;
     else if (draftFilter === "PREP" && !prepSet.has(c.id)) return false;
     else if (draftFilter === "FLEX" && (c.slots || []).length < 2) return false;
+    else if (draftFilter === "SHIFT" && !sh) return false;
     else if (draftFilter === "OP" && !["S+", "S"].includes(getChampTier(c).tier)) return false;
     else if (draftFilter === "COMBO" && !evaluateChampDraftSignals(c, m, activeSlotIdx).comboPartner) return false;
     else if (draftFilter in roleIdxMap && !(c.slots || []).includes(SLOTS[roleIdxMap[draftFilter]])) return false;
@@ -5796,7 +5942,7 @@ function renderDraft() {
     filtered = [...filtered].sort((a, b) => getChampPatchWR(b) - getChampPatchWR(a));
   }
 
-  // PORTRAIT-FIRST HERO CARDS WITH 4PX COLOR=STYLE BAR + 2-LAYER HINTS (Tier NEVER confused with vs-Red WR!)
+  // PORTRAIT-FIRST HERO CARDS WITH 4PX COLOR=STYLE BAR + DUAL-COLOR SHAPESHIFTER BAR + 2-LAYER HINTS
   document.getElementById("draft-champ-grid").innerHTML = filtered.map(c => {
     const isBanned = m.blueBans.includes(c.id) || m.redBans.includes(c.id);
     const isPicked = m.bluePicks.includes(c.id) || m.redPicks.includes(c.id);
@@ -5804,6 +5950,8 @@ function renderDraft() {
     const unavail = done || isBanned || isPicked || isLocked;
     const sig = evaluateChampDraftSignals(c, m, activeSlotIdx);
     const th = COLOR_THEMES[c.color] || COLOR_THEMES.Blue;
+    const sh = getChampShapeshift(c.id);
+    const altTh = sh ? (COLOR_THEMES[sh.alt] || COLOR_THEMES.White) : null;
     const isPrep = prepSet.has(c.id);
     const slotList = c.slots || [];
     const isFlex = slotList.length >= 2;
@@ -5829,9 +5977,13 @@ function renderDraft() {
           rightPip = `<span class="cc-role-pip" style="color:#facc15;border-color:#facc1566;background:rgba(7,8,14,0.92)">📌 ${tier.tier} ${patchWr}%</span>`;
         } else if (tier.tier === "S+" || tier.tier === "S") {
           rightPip = `<span class="cc-role-pip" style="color:${tier.color};border-color:${tier.color}66;background:rgba(7,8,14,0.92)" title="Patch ${state.activePatchId || "1.0"} Global WR: ${patchWr}%">${tier.tier} ${patchWr}%</span>`;
+        } else if (sh) {
+          rightPip = `<span class="cc-role-pip" style="color:#e879f9;border-color:${altTh.hex}88;background:rgba(24,14,38,0.92)" title="Shapeshifter: ${c.color} ⇄ ${sh.alt}">🎭⇄${altTh.icon}</span>`;
         } else if (isFlex) {
           rightPip = `<span class="cc-role-pip" style="color:#7dd3fc;border-color:#38bdf866;background:rgba(7,12,20,0.9)">FLEX</span>`;
         }
+      } else if (sh) {
+        rightPip = `<span class="cc-role-pip" style="color:#e879f9;border-color:${altTh.hex}88;background:rgba(24,14,38,0.92)" title="Shapeshifter: ${c.color} ⇄ ${sh.alt}">🎭⇄${altTh.icon}</span>`;
       } else if (isFlex) {
         rightPip = `<span class="cc-role-pip" style="color:#7dd3fc;border-color:#38bdf866;background:rgba(7,12,20,0.9)">FLEX</span>`;
       }
@@ -5850,10 +6002,16 @@ function renderDraft() {
     const spikePipHtml = cardLive
       ? `<span style="position:absolute;right:4px;bottom:${pocketOwners.length ? "50px" : "35px"};background:rgba(7,9,16,0.90);border:1px solid ${cSpike.col}88;color:${cSpike.col};font-size:8px;font-weight:900;padding:0 3px;line-height:13px;border-radius:2px" title="${cSpike.key === "Early" ? "Early Tempo (+15% early, falls off late)" : cSpike.key === "Late" ? "Late Scaler (-10% early, +22% late hyper-carry)" : "Mid-Game Peak (+10% mid skirmishes)"}">${cSpike.tag}</span>`
       : "";
+    const shapePipHtml = cardLive && sh
+      ? `<span style="position:absolute;left:4px;bottom:${pocketOwners.length ? "50px" : "35px"};background:rgba(28,12,44,0.92);border:1px solid ${altTh.hex}aa;color:#f0abfc;font-size:8px;font-weight:900;padding:0 3px;line-height:13px;border-radius:2px" title="Shapeshifter: ${c.color} ⇄ ${sh.alt}">🎭${th.icon}⇄${altTh.icon}</span>`
+      : "";
+    const cardBorderStyle = sh
+      ? `border-bottom:4px solid transparent;border-image:linear-gradient(90deg, ${th.hex} 0%, ${th.hex} 50%, ${altTh.hex} 50%, ${altTh.hex} 100%) 1`
+      : `border-bottom:4px solid ${th.hex}`;
     const statusLabel = isLocked ? "LOCKED" : isBanned ? "BANNED" : isPicked ? "PICKED"
       : (isPrep ? `📌 PREP${draftHintLayer >= 2 && redChampsLive.length ? " · " + mu.reason : ""}` : sig.comboPartner ? `🔗${sig.comboPartnerTheme} ${sig.comboPartner}` : (draftHintLayer >= 2 && sig.counterTag) ? `⚔ ${sig.counterTag}` : getChampActionTag(c));
     return `
-      <button class="champ-card ${cls}" style="border-bottom:4px solid ${th.hex}" data-testid="champ-card-${c.id}"
+      <button class="champ-card ${cls}" style="${cardBorderStyle}" data-testid="champ-card-${c.id}"
         ${unavail ? "disabled" : ""}
         data-disabled="${unavail}" data-banned="${isBanned}" data-picked="${isPicked}" data-locked="${isLocked}"
         onmouseenter="inspectChamp('${c.id}'); showChampTooltip(event, '${c.id}')"
@@ -5864,6 +6022,7 @@ function renderDraft() {
           <span class="cc-role-pip" style="background:${th.pillBg};color:${th.pillTxt};border-color:${th.hex}">${th.icon} ${roleTag}</span>
           ${rightPip}
         </div>
+        ${shapePipHtml}
         ${spikePipHtml}
         ${pocketBadgeHtml}
         <div class="cc-body">
@@ -10216,7 +10375,15 @@ const MOBA_LANE_RAW = [
 ];
 const MOBA_LANES = MOBA_LANE_RAW.map(pts => pts.map(([x, y]) => [x * (960 / 680), y * (540 / 390)]));
 const MOBA_BASES = { Blue: { x: 124, y: 432 }, Red: { x: 838, y: 84 } };
-const MOBA_PIT = { x: 480, y: 270 };
+const MOBA_TOP_PIT = { x: 342, y: 158, side: "TOP", label: "TOP RIVER PIT", oppLane: 2, oppLaneName: "BOT" };
+const MOBA_BOT_PIT = { x: 618, y: 382, side: "BOT", label: "BOT RIVER PIT", oppLane: 0, oppLaneName: "TOP" };
+const MOBA_PIT = MOBA_TOP_PIT; // Fallback reference; always prefer getMobaActivePit(st)
+function getMobaActivePit(st) {
+  const def = (st && st.boss)
+    ? st.boss
+    : MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, (st && st.nextBossIdx) || 0)];
+  return (def && def.pit === "BOT") ? MOBA_BOT_PIT : MOBA_TOP_PIT;
+}
 const MOBA_CAMPS_INIT = [
   { id: "b_blue",   team: "Blue", x: 248, y: 224, label: "Blue Sentinel", buffKind: "Blue" },
   { id: "b_wolf",   team: "Blue", x: 294, y: 298, label: "Kiln Wolves",   buffKind: "None" },
@@ -10228,11 +10395,11 @@ const MOBA_CAMPS_INIT = [
   { id: "r_blue",   team: "Red",  x: 712, y: 316, label: "Blue Sentinel", buffKind: "Blue" }
 ];
 const MOBA_BOSS_SCHEDULE = [
-  { t: 115, power: 1, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 1650, timingTag: "⚡ Early Tempo",    reward: "+14% Tower/Plate Siege (+375g team)" },
-  { t: 235, power: 2, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 2550, timingTag: "⚡ Mid Tower Crack", reward: "Siege Ram (-850 Tower HP · +500g team)" },
-  { t: 350, power: 2, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 2850, timingTag: "👑 Late Scaling",    reward: "Permanent +8% Combat (2× = Soul +16% · +550g)" },
-  { t: 480, power: 3, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 4300, timingTag: "👑 Late Closer",     reward: "Empowered Waves +22% Power & +40% Siege (+925g)" },
-  { t: 640, power: 4, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 5200, timingTag: "💀 Game Ender",      reward: "Execute <17% HP +28% Power (+1,000g · Ends Game!)" }
+  { t: 115, power: 1, pit: "TOP", shredPct: 0.18, stars: "★☆☆☆", commit: 2, id: "EmberGrubs",     name: "Ember Grubs",     icon: "🪲", color: "#fb923c", hp: 2150, timingTag: "⚡ Early Tempo · TOP PIT",    reward: "+14% Tower/Plate Siege (+375g · Boss Shreds +18%)" },
+  { t: 235, power: 2, pit: "TOP", shredPct: 0.18, stars: "★★☆☆", commit: 4, id: "KilnHerald",     name: "Kiln Herald",     icon: "🐏", color: "#f97316", hp: 3300, timingTag: "⚡ Mid Tower Crack · TOP PIT", reward: "Siege Ram (-850 Tower HP · +500g · Shreds +18%)" },
+  { t: 350, power: 2, pit: "BOT", shredPct: 0.20, stars: "★★☆☆", commit: 4, id: "SolarDrake",     name: "Solar Drake",     icon: "🐉", color: "#f59e0b", hp: 3800, timingTag: "👑 Late Scaling · BOT PIT",    reward: "Permanent +8% Combat (2× = Soul +16% · Shreds +20%)" },
+  { t: 480, power: 3, pit: "TOP", shredPct: 0.24, stars: "★★★☆", commit: 5, id: "SovereignBaron", name: "Sovereign Baron", icon: "👑", color: "#c084fc", hp: 5400, timingTag: "👑 Late Closer · TOP PIT",     reward: "Empowered Waves +22% Power & +40% Siege (Shreds +24%!)" },
+  { t: 640, power: 4, pit: "BOT", shredPct: 0.26, stars: "★★★★", commit: 5, id: "KilnElder",      name: "Kiln-Sea Elder",  icon: "🔥", color: "#f43f5e", hp: 5900, timingTag: "💀 Game Ender · BOT PIT",      reward: "Execute <17% HP +28% Power (Shreds +26% · Ends Game!)" }
 ];
 
 const MOBA_ITEM_TIERS = {
@@ -10364,9 +10531,12 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     );
   });
 
-  const oppRating = (isCircuitMatch && state.match?.opponent?.rating) ? Math.max(11.6, state.match.opponent.rating + 0.6) : 12.2;
+  const blueAvgRating = state.roster.reduce((s, r) => s + (r.hands + r.macro) * 0.5, 0) / Math.max(1, state.roster.length);
+  const oppRating = (isCircuitMatch && state.match?.opponent?.rating)
+    ? clamp(state.match.opponent.rating, 7.8, 17.5)
+    : clamp(blueAvgRating, 8.2, 17.0);
   const makeHero = (team, idx, champId) => {
-    const c = CHAMP_BY_ID[champId] || CHAMPIONS[idx];
+    const c = (isCircuitMatch ? getEffectiveChampObj(champId, team, idx) : CHAMP_BY_ID[champId]) || CHAMPIONS[idx];
     const pb = getChampPlaybook(c);
     const base = MOBA_BASES[team];
     const offX = (team === "Blue" ? 26 : -26) + (idx - 2) * 14;
@@ -10374,11 +10544,14 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
     const laneMap = [0, -1, 1, 2, 2]; // Top=0, Jng=-1, Mid=1, ADC=2, Sup=2
     const pl = team === "Blue" ? state.roster[idx] : null;
     const plName = pl ? pl.name : `Red ${ROLE_SHORT_MAP[SLOTS[idx]]}`;
-    const hands = pl ? pl.hands : clamp(oppRating + (idx === 3 ? 0.6 : idx === 2 ? 0.4 : 0.0), 10, 18);
-    const macro = pl ? pl.macro : clamp(oppRating, 10, 18);
-    const composure = pl ? pl.composure : 13;
+    const hands = pl ? pl.hands : clamp(oppRating + (idx === 3 ? 0.35 : idx === 2 ? 0.15 : -0.15), 7.5, 18);
+    const macro = pl ? pl.macro : clamp(oppRating, 7.5, 18);
+    const composure = pl ? pl.composure : clamp(oppRating + 0.25, 8, 18);
     const nerves = pl ? (pl.trueNerves || "Steady") : "Steady";
-    const isPocket = team === "Blue" ? !!(pl && pl.pockets && pl.pockets.includes(c.id)) : (idx === 2 || idx === 3);
+    const redFallbackPrefs = ["White", "Red", "Generalist", "Green", "Blue"];
+    const colorPref = pl ? getPlayerColorPref(pl) : redFallbackPrefs[idx % 5];
+    const stanceShifted = !!c.stanceShifted;
+    const isPocket = team === "Blue" ? !!(pl && pl.pockets && pl.pockets.includes(c.id)) : (isCircuitMatch ? (idx === 2 || idx === 3) : (idx === 3));
     const spike = getMobaChampSpike(c, idx);
     const itemClass = getMobaItemClass(c, idx);
     const roleProf = MOBA_ROLE_PROFILES[itemClass] || MOBA_ROLE_PROFILES.Fighter;
@@ -10394,7 +10567,7 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       team, idx, role: ROLE_SHORT_MAP[SLOTS[idx]],
       lane: laneMap[idx], isMelee: !!pb.isMelee,
       champ: c, playerName: plName,
-      hands, macro, composure, nerves, isPocket,
+      hands, macro, composure, nerves, isPocket, colorPref, stanceShifted,
       spike, itemClass, roleProf, itemsBought: 0, itemHpBonus: 0, itemDmgBonus: 0,
       x: base.x + offX, y: base.y + offY, vx: 0, vy: 0,
       hp: startHp, maxHp: startHp,
@@ -10406,6 +10579,7 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       range: themeRange, speed: themeSpd,
       atkCd: 0, sigCd: 2.0, wardCd: 12 + idx * 4, tributeCd: 0,
       stunTimer: 0, rootTimer: 0, slowTimer: 0, homeguard: 4.5,
+      pitShredTimer: 0, pitShredMult: 1.0,
       buffRed: 0, buffBlue: 0,
       aimAng: team === "Blue" ? -Math.PI / 4 : Math.PI * 0.75,
       smoothFace: team === "Blue" ? 1 : -1,
@@ -10522,8 +10696,12 @@ function launchExperimentalMoba(useCurrentDraft = false, rematchSame = false) {
       const cx = (ev.clientX - rect.left) * (cvs.width / rect.width);
       const cy = (ev.clientY - rect.top) * (cvs.height / rect.height);
       const z = mobaState ? (mobaState.pitCamZoom || 1.0) : 1.0;
+      const ap = getMobaActivePit(mobaState);
+      if (z > 1.18) {
+        return [ap.x + (cx - 445) / 2.18, ap.y + (cy - 294) / 1.46];
+      }
       if (z > 1.02) {
-        return [MOBA_PIT.x + (cx - 480) / z, MOBA_PIT.y + (cy - 270) / z];
+        return [ap.x + (cx - 480) / z, ap.y + (cy - 270) / z];
       }
       return [cx, cy];
     };
@@ -10658,9 +10836,10 @@ function evaluateTeamIgl(st, team, dt) {
   };
 
   // 1. SMART TEAM RESET: Lost fight / critically low squad / rich item-spike sync before next objective!
+  const activePit = getMobaActivePit(st);
   const avgHp = myAlive.length ? myAlive.reduce((s, h) => s + (h.hp / h.maxHp), 0) / myAlive.length : 1;
-  const nearPitMy = myAlive.filter(h => Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 195);
-  const nearPitEn = enAlive.filter(h => Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 195);
+  const nearPitMy = myAlive.filter(h => Math.hypot(h.x - activePit.x, h.y - activePit.y) < 195);
+  const nearPitEn = enAlive.filter(h => Math.hypot(h.x - activePit.x, h.y - activePit.y) < 195);
   const richCount = myAlive.filter(h => {
     const tr = MOBA_ITEM_TIERS[h.itemClass] || MOBA_ITEM_TIERS.Fighter;
     const nxt = tr[h.itemsBought];
@@ -10670,7 +10849,7 @@ function evaluateTeamIgl(st, team, dt) {
 
   if ((deadMy >= 2 && avgHp < 0.56) || (nearPitEn.length >= nearPitMy.length + 2 && nearPitMy.length >= 1 && avgHp < 0.62)) {
     myAlive.forEach(h => {
-      if (Math.hypot(h.x - MOBA_BASES[team].x, h.y - MOBA_BASES[team].y) > 130 && (h.hp / h.maxHp < 0.68 || Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 200)) {
+      if (Math.hypot(h.x - MOBA_BASES[team].x, h.y - MOBA_BASES[team].y) > 130 && (h.hp / h.maxHp < 0.68 || Math.hypot(h.x - activePit.x, h.y - activePit.y) < 200)) {
         h.disengaging = true;
         if (h.hp / h.maxHp < 0.45) h.recalling = true;
       }
@@ -10690,7 +10869,7 @@ function evaluateTeamIgl(st, team, dt) {
 
   // 2. SMART CROSS-MAP CALL: Conceding Pit when behind or running 4-1 Split!
   if (st.boss && (macro === "Split41" || (deadMy >= 1 && nearPitEn.length >= 3 && nearPitMy.length <= 2))) {
-    announce("CrossMap", `Trade Cross-Map — Crack Side Turret during ${st.boss.name}!`, 5.5, null, "#facc15");
+    announce("CrossMap", `Trade Cross-Map — Crack ${activePit.oppLaneName} Turret during ${st.boss.name}!`, 5.5, null, "#facc15");
     return;
   }
 
@@ -10700,7 +10879,7 @@ function evaluateTeamIgl(st, team, dt) {
     (st.majorFight && myAlive.length >= enAlive.length && avgHp > 0.58);
   if (engageAdv && macro !== "ScaleLate") {
     myAlive.forEach(h => {
-      if (Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 235 || (st.majorFight && Math.hypot(h.x - st.majorFight.x, h.y - st.majorFight.y) < 210)) {
+      if (Math.hypot(h.x - activePit.x, h.y - activePit.y) < 235 || (st.majorFight && Math.hypot(h.x - st.majorFight.x, h.y - st.majorFight.y) < 210)) {
         h.charge = Math.min(100, h.charge + 14);
         h.disengaging = false; h.recalling = false; h.recallChannel = 0;
         st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 26, color: team === "Blue" ? "#38bdf8" : "#f97316", life: 0.36 });
@@ -10903,8 +11082,9 @@ function getMobaTargetPoint(st, h) {
   }
 
   // Active Autonomous IGL Call: Synchronized Team Engage!
+  const activePit = getMobaActivePit(st);
   if (myIgl && myIgl.callKind === "Engage" && myIgl.active > 0) {
-    if (st.boss && st.boss.hp > 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 290) return { x: MOBA_PIT.x, y: MOBA_PIT.y, mode: "boss" };
+    if (st.boss && st.boss.hp > 0 && Math.hypot(h.x - activePit.x, h.y - activePit.y) < 290) return { x: activePit.x, y: activePit.y, mode: "boss" };
     const nearestE = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < 260)
       .sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0];
     if (nearestE && !findCoveringEnemyTurret(st, h.team, nearestE.x, nearestE.y)) return { x: nearestE.x, y: nearestE.y, mode: "engage" };
@@ -10919,7 +11099,7 @@ function getMobaTargetPoint(st, h) {
     return { x: base.x + (h.team === "Blue" ? 85 : -85), y: base.y + (h.team === "Blue" ? -65 : 65), mode: "defend" };
   }
 
-  // Escalating Objective Rotation (20s Pre-Spawn Setup Window + Power-Tier Commitment!)
+  // Escalating Objective Rotation (20s Pre-Spawn Setup Window + Off-Center TOP/BOT River Pits + Diagonal Cross-Map Split!)
   const activeObj = st.boss;
   const nextDef = MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)];
   const macroEarlySec = 15 + Math.max(0, (h.macro - 10) * 1.4);
@@ -10927,25 +11107,27 @@ function getMobaTargetPoint(st, h) {
   const objDef = activeObj || (preSetup ? nextDef : null);
 
   if (objDef) {
-    const alliesAtPit = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.disengaging && Math.hypot(a.x - MOBA_PIT.x, a.y - MOBA_PIT.y) < 185).length;
-    const enemiesAtPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - MOBA_PIT.x, e.y - MOBA_PIT.y) < 185).length;
+    const alliesAtPit = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.disengaging && Math.hypot(a.x - activePit.x, a.y - activePit.y) < 190).length;
+    const enemiesAtPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - activePit.x, e.y - activePit.y) < 190).length;
     const deadAllies = st.heroes.filter(a => a.team === h.team && a.respawn > 0).length;
     const myGold = getMobaTeamTotalGold(st, h.team);
     const enGold = getMobaTeamTotalGold(st, enemyTeam);
     const behindMacro = (deadAllies >= 1 && objDef.power <= 3) || (myGold < enGold - 750 && objDef.power <= 2);
-    const concedeObj = (deadAllies >= 2 && objDef.power < 4) || (enemiesAtPit >= alliesAtPit + 2 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) > 130);
-    const isIntentionalSplit = (macro === "Split41" && h.idx === 0 && objDef.power <= 3) ||
-      (macro === "ScaleLate" && objDef.power <= 2 && (h.idx === 0 || h.idx === focusIdx)) ||
-      (behindMacro && h.idx === 0 && objDef.power <= 2) ||
-      (objDef.power === 1 && (h.idx === 0 || h.idx === 3) && macro !== "EarlySkirmish");
+    const concedeObj = (deadAllies >= 2 && objDef.power < 4) || (enemiesAtPit >= alliesAtPit + 2 && Math.hypot(h.x - activePit.x, h.y - activePit.y) > 135);
+    // Natural Diagonal Cross-Map Anchor: BOT carries trade BOT Tower during TOP Pit (Grubs/Herald/Baron), TOP laner trades TOP Tower during BOT Pit (Drake/Elder)!
+    const oppAnchorIdx = activePit.side === "TOP" ? 3 : 0;
+    const isIntentionalSplit = (macro === "Split41" && (h.idx === 0 || h.idx === oppAnchorIdx) && objDef.power <= 3) ||
+      (macro === "ScaleLate" && objDef.power <= 2 && (h.idx === oppAnchorIdx || h.idx === focusIdx)) ||
+      (behindMacro && h.idx === oppAnchorIdx && objDef.power <= 2) ||
+      (objDef.power === 1 && (h.idx === 3 || h.idx === 4) && macro !== "EarlySkirmish");
 
     const shouldRotate = !concedeObj && !isIntentionalSplit && (
       (objDef.commit >= 5) ||
-      (objDef.commit === 4 && (h.idx !== 0 || macro === "ObjectiveControl")) ||
-      (objDef.commit <= 2 && (h.idx === 1 || h.idx === 2 || h.idx === 4 || macro === "EarlySkirmish"))
+      (objDef.commit === 4 && (h.idx !== oppAnchorIdx || macro === "ObjectiveControl")) ||
+      (objDef.commit <= 2 && (h.idx === 0 || h.idx === 1 || h.idx === 2 || macro === "EarlySkirmish"))
     );
     if (shouldRotate) {
-      // Clean Front-to-Back 5v5 Objective Pit Formation! Blue holds West semicircle, Red holds East semicircle with zero sprite overlap!
+      // Clean Front-to-Back 5v5 Objective Pit Formation around Active TOP or BOT River Pit!
       h.laneStance = "OBJ";
       const isFront = h.isMelee || h.idx === 0 || h.idx === 1;
       const baseAng = h.team === "Blue" ? Math.PI * 0.96 : -Math.PI * 0.04;
@@ -10953,12 +11135,12 @@ function getMobaTargetPoint(st, h) {
       const backSlots = [2, 3, 4];
       const rank = isFront ? (frontSlots.indexOf(h.idx) >= 0 ? frontSlots.indexOf(h.idx) - 0.5 : 0) : (backSlots.indexOf(h.idx) >= 0 ? backSlots.indexOf(h.idx) - 1 : 0);
       const spread = isFront ? rank * 0.68 : rank * 0.52;
-      const rad = activeObj ? (isFront ? 60 : 104) : (isFront ? 76 : 118);
-      return { x: MOBA_PIT.x + Math.cos(baseAng + spread) * rad, y: MOBA_PIT.y + Math.sin(baseAng + spread) * (rad * 0.78), mode: activeObj ? "boss" : "setup" };
+      const rad = activeObj ? (isFront ? 58 : 100) : (isFront ? 74 : 114);
+      return { x: clamp(activePit.x + Math.cos(baseAng + spread) * rad, 45, 915), y: clamp(activePit.y + Math.sin(baseAng + spread) * (rad * 0.78), 40, 500), mode: activeObj ? "boss" : "setup" };
     }
-    // Cross-Map Tradeoff! If conceding or intentionally splitting during a live objective, aggressively shove the opposite side turret!
-    if ((concedeObj || isIntentionalSplit) && (h.lane === 0 || h.lane === 2 || h.idx === 0 || h.idx === 3)) {
-      const splitLane = (h.lane === 0 || h.lane === 2) ? h.lane : (h.idx === 0 ? 0 : 2);
+    // True Diagonal Cross-Map Tradeoff! Shove the EXACT opposite-side turret (BOT vs TOP Pit, TOP vs BOT Pit)!
+    if ((concedeObj || isIntentionalSplit) && (h.lane === 0 || h.lane === 2 || h.idx === 0 || h.idx === 3 || h.idx === 4)) {
+      const splitLane = activePit.oppLane;
       const sideT = st.turrets.filter(t => t.team === enemyTeam && t.lane === splitLane && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
       if (sideT) {
         h.laneStance = "SPLIT";
@@ -11166,16 +11348,18 @@ function stepMoba(dt) {
     if (st.objLedger.verdictTimer <= 0 && !st.boss) st.objLedger = null;
   }
 
-  // Focused Mid-Map Objective Pit Broadcast Camera (Auto-zooms 2.25x during intentional Objective pulls & 5v5 Pit Clashes!)
-  const bluePitCnt = st.heroes.filter(h => h.team === "Blue" && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 210).length;
-  const redPitCnt  = st.heroes.filter(h => h.team === "Red"  && h.respawn <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 210).length;
+  // Focused Off-Center Objective Pit Broadcast Camera (TOP River Pit or BOT River Pit!)
+  const activePit = getMobaActivePit(st);
+  const bluePitCnt = st.heroes.filter(h => h.team === "Blue" && h.respawn <= 0 && Math.hypot(h.x - activePit.x, h.y - activePit.y) < 210).length;
+  const redPitCnt  = st.heroes.filter(h => h.team === "Red"  && h.respawn <= 0 && Math.hypot(h.x - activePit.x, h.y - activePit.y) < 210).length;
   const pitContested = !!st.boss && ((bluePitCnt >= 1 && redPitCnt >= 1) || (bluePitCnt + redPitCnt >= 2));
 
-  // Live Objective-vs-Cross-Map Tradeoff Tracker (Detects side-lane split-pushers pushing while enemies commit to the Pit!)
+  // Live Objective-vs-Cross-Map Tradeoff Tracker (Detects opposite-side split-pushers pushing while enemies commit to active Pit!)
   if (st.boss) {
     if (!st.objLedger || st.objLedger.objName !== st.boss.name || st.objLedger.resolved) {
       st.objLedger = {
         objName: st.boss.name, objIcon: st.boss.icon, objColor: st.boss.color, objReward: st.boss.timingTag || "",
+        pitSide: activePit.side, oppLaneName: activePit.oppLaneName,
         pitBlue: bluePitCnt, pitRed: redPitCnt,
         crossTeam: null, crossRole: null, crossHero: null, crossLane: null, crossX: 0, crossY: 0,
         turretHpPct: 100, plates: 0, turrets: 0, crossGold: 0,
@@ -11184,21 +11368,21 @@ function stepMoba(dt) {
     }
     st.objLedger.pitBlue = bluePitCnt;
     st.objLedger.pitRed  = redPitCnt;
-    // Detect active side-lane cross-map splitters (even while shoving wave toward undefended tower!)
+    // Detect active opposite-side cross-map splitters (BOT lane during TOP Pit; TOP lane during BOT Pit!)
     const splitters = st.heroes.filter(h => {
       if (h.respawn > 0) return false;
       const enPit = h.team === "Blue" ? redPitCnt : bluePitCnt;
       if (enPit < 2) return false;
-      const farFromPit = Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) > 200;
+      const farFromPit = Math.hypot(h.x - activePit.x, h.y - activePit.y) > 220;
       const sideLane = (h.lane === 0 || h.lane === 2 || h.laneStance === "SPLIT");
       return farFromPit && sideLane && (h.laneStance === "SPLIT" || Math.hypot(h.x - MOBA_BASES[h.team].x, h.y - MOBA_BASES[h.team].y) > 350);
     }).sort((a, b) => Math.hypot(b.x - MOBA_BASES[b.team].x, b.y - MOBA_BASES[b.team].y) - Math.hypot(a.x - MOBA_BASES[a.team].x, a.y - MOBA_BASES[a.team].y));
     if (splitters.length) {
       const sp = splitters[0];
       const spEn = sp.team === "Blue" ? "Red" : "Blue";
-      const spLaneIdx = (sp.lane === 0 || sp.lane === 2) ? sp.lane : (sp.idx === 0 ? 0 : 2);
+      const spLaneIdx = sp.laneStance === "SPLIT" ? activePit.oppLane : ((sp.lane === 0 || sp.lane === 2) ? sp.lane : activePit.oppLane);
       const spT = st.turrets.filter(t => t.team === spEn && t.lane === spLaneIdx && t.hp > 0).sort((a, b) => a.tier - b.tier)[0];
-      const laneNm = ["TOP", "MID", "BOT"][spLaneIdx] || "SIDE";
+      const laneNm = ["TOP", "MID", "BOT"][spLaneIdx] || activePit.oppLaneName;
       st.objLedger.crossTeam = sp.team;
       st.objLedger.crossRole = sp.role;
       st.objLedger.crossHero = sp.champ.name.split(",")[0];
@@ -11275,32 +11459,45 @@ function stepMoba(dt) {
     st.nextWaveAt += 25;
   }
 
-  // 20s Pre-Spawn Setup Callout + Escalating Objective Spawns + Boss Sweeping Cleave!
+  // 20s Pre-Spawn Setup Callout + Escalating Objective Spawns + Dangerous Boss Sweeping Cleave & Armor Shred!
   if (!st.boss) {
     const nextDef = MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)];
+    const spawnPit = nextDef.pit === "BOT" ? MOBA_BOT_PIT : MOBA_TOP_PIT;
     if (!st.bossWarnLogged && (st.nextBossAt - st.matchSec) <= 20 && (st.nextBossAt - st.matchSec) > 0) {
       st.bossWarnLogged = true;
-      st.ticker = `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNS IN 20s — CONTEST PIT OR TRADE CROSS-MAP!`;
-      showMobaRibbon(st, `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} IN 20s`, nextDef.color);
+      st.ticker = `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNS AT ${spawnPit.label} IN 20s — CONTEST OR TRADE ${spawnPit.oppLaneName}!`;
+      showMobaRibbon(st, `⚠ ${nextDef.stars} ${nextDef.name.toUpperCase()} (${spawnPit.side} PIT) IN 20s`, nextDef.color);
     }
     if (st.matchSec >= st.nextBossAt) {
       st.bossWarnLogged = false;
-      st.boss = { ...nextDef, maxHp: nextDef.hp, x: MOBA_PIT.x, y: MOBA_PIT.y, atkCd: 1.0 };
-      st.ticker = `${nextDef.icon} ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNED! (${nextDef.reward})`;
-      showMobaRibbon(st, `${nextDef.icon} ${nextDef.stars} ${nextDef.name.toUpperCase()} HAS SPAWNED!`, nextDef.color);
-      st.vfx.push({ kind: "ring", x: MOBA_PIT.x, y: MOBA_PIT.y, r: 58, color: nextDef.color, life: 0.7 });
+      st.boss = { ...nextDef, maxHp: nextDef.hp, x: spawnPit.x, y: spawnPit.y, atkCd: 1.0 };
+      st.ticker = `${nextDef.icon} ${nextDef.stars} ${nextDef.name.toUpperCase()} SPAWNED IN ${spawnPit.label}! (${nextDef.reward})`;
+      showMobaRibbon(st, `${nextDef.icon} ${nextDef.stars} ${nextDef.name.toUpperCase()} AT ${spawnPit.label}!`, nextDef.color);
+      st.vfx.push({ kind: "ring", x: spawnPit.x, y: spawnPit.y, r: 58, color: nextDef.color, life: 0.7 });
       SoundEngine.bell(2);
     }
   } else {
-    // Live River Boss fights back against attackers in the Pit!
+    // Live River Boss fights back hard AND inflicts Pit Armor Shred (+18% to +26% dmg taken!) so starting a Boss creates real contest risk!
     st.boss.atkCd = Math.max(0, st.boss.atkCd - dt);
     if (st.boss.atkCd <= 0) {
-      const pitAttackers = st.heroes.filter(h => h.respawn <= 0 && Math.hypot(h.x - st.boss.x, h.y - st.boss.y) < 78);
+      const pitAttackers = st.heroes.filter(h => h.respawn <= 0 && Math.hypot(h.x - st.boss.x, h.y - st.boss.y) < 92);
       if (pitAttackers.length) {
-        st.boss.atkCd = 1.45;
-        const cleaveDmg = 34 + st.boss.power * 20;
-        pitAttackers.forEach(a => { a.hp -= cleaveDmg; a.hitFlash = 0.18; });
-        st.vfx.push({ kind: "ring", x: st.boss.x, y: st.boss.y, r: 52, color: st.boss.color, life: 0.36 });
+        st.boss.atkCd = 1.42;
+        const cleaveDmg = 42 + st.boss.power * 20;
+        const shredPct = st.boss.shredPct || 0.20;
+        pitAttackers.forEach((a, ai) => {
+          const bDmg = cleaveDmg * (a.roleProf ? a.roleProf.dmgTakenMult : 1.0);
+          a.hp = Math.max(24, a.hp - bDmg);
+          a.dmgTaken = (a.dmgTaken || 0) + bDmg;
+          a.hitFlash = 0.22;
+          const wasShred = a.pitShredTimer > 0;
+          a.pitShredTimer = 4.6;
+          a.pitShredMult = 1 + shredPct;
+          if (!wasShred && ai < 2) {
+            st.floats.push({ x: a.x, y: a.y - 20, text: `🔻SHRED +${Math.round(shredPct * 100)}%`, color: "#fb7185", life: 1.0 });
+          }
+        });
+        st.vfx.push({ kind: "ring", x: st.boss.x, y: st.boss.y, r: 58, color: st.boss.color, life: 0.40 });
       }
     }
   }
@@ -11315,7 +11512,7 @@ function stepMoba(dt) {
       if (nearB.length >= 3 && nearR.length >= 3) {
         const cx = (nearB.reduce((s, u) => s + u.x, 0) + nearR.reduce((s, u) => s + u.x, 0)) / (nearB.length + nearR.length);
         const cy = (nearB.reduce((s, u) => s + u.y, 0) + nearR.reduce((s, u) => s + u.y, 0)) / (nearB.length + nearR.length);
-        const nearPit = Math.hypot(cx - MOBA_PIT.x, cy - MOBA_PIT.y) < 135;
+        const nearPit = Math.hypot(cx - activePit.x, cy - activePit.y) < 150;
         const lbl = nearPit && st.boss ? `⚔ ${st.boss.name.toUpperCase()} TEAMFIGHT (${nearB.length}v${nearR.length})` : `⚔ MAJOR TEAMFIGHT (${nearB.length}v${nearR.length})`;
         st.majorFight = { x: cx, y: cy, timer: 4.5, label: lbl };
         st.ticker = `${lbl} — Champions clashing! IGLs calling live Engage & Reset!`;
@@ -11516,7 +11713,7 @@ function stepMoba(dt) {
         }
         const totalTurretGold = perHero * 5 + (nearPushers.length ? localBonus : 0);
         const laneName = ["TOP","MID","BOT"][t.lane];
-        const isCrossObjTurret = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(t.x - MOBA_PIT.x, t.y - MOBA_PIT.y) > 195);
+        const isCrossObjTurret = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(t.x - activePit.x, t.y - activePit.y) > 210);
         if (isCrossObjTurret) {
           st.objLedger.turrets += 1;
           st.objLedger.crossGold += totalTurretGold;
@@ -11611,8 +11808,8 @@ function stepMoba(dt) {
     const localAllies = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && !a.recalling && Math.hypot(a.x - h.x, a.y - h.y) < 145).length;
     const localEnemies = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - h.x, e.y - h.y) < 145).length;
 
-    // Supports & Junglers drop River Vision Wards!
-    if ((h.idx === 1 || h.idx === 4) && h.wardCd <= 0 && Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 185) {
+    // Supports & Junglers drop River Vision Wards around active Top/Bot River Pit!
+    if ((h.idx === 1 || h.idx === 4) && h.wardCd <= 0 && Math.hypot(h.x - activePit.x, h.y - activePit.y) < 190) {
       h.wardCd = 38;
       st.wards.push({ team: h.team, x: h.x, y: h.y, life: 55 });
       st.vfx.push({ kind: "ring", x: h.x, y: h.y, r: 22, color: "#fde047", life: 0.4 });
@@ -11682,10 +11879,17 @@ function stepMoba(dt) {
 
     h.atkCd = Math.max(0, h.atkCd - dt * (h.buffBlue > 0 ? 1.15 : 1.0));
     h.sigCd = Math.max(0, h.sigCd - dt * (h.buffBlue > 0 ? 1.24 : 1.0));
+    if (h.pitShredTimer > 0) {
+      h.pitShredTimer = Math.max(0, h.pitShredTimer - dt);
+      if (h.pitShredTimer <= 0) h.pitShredMult = 1.0;
+    }
 
-    // Unified Combat Multipliers: Player Attributes + Color Theme + Power Spike + Items + Objectives + Vision!
+    // Unified Combat Multipliers: Player Attributes + ColorPref/Generalist + Shapeshift + Power Spike + Items + Objectives + Vision!
     const handsMult = 0.86 + (h.hands - 10) * 0.028;
     const pocketMult = h.isPocket ? 1.08 : 1.0;
+    const prefMult = h.colorPref === "Generalist" ? 1.02 : (h.colorPref === h.champ.color ? 1.03 : 1.0);
+    const isShifter = !!getChampShapeshift(h.champ.id);
+    const shiftMult = (isShifter ? 0.99 : 1.0) * (h.stanceShifted ? (h.colorPref === "Generalist" ? 0.9875 : 0.975) : 1.0);
     const spikeMult = getMobaSpikeMult(h.spike.key, st.matchSec);
     const drakeCount = h.team === "Blue" ? st.blueDrakes : st.redDrakes;
     const soulBonus = drakeCount >= 2 ? 1.074 : 1.0;
@@ -11695,8 +11899,12 @@ function stepMoba(dt) {
     const clutchMult = (st.majorFight
       ? (h.nerves === "BrightLights" ? 1.09 : h.nerves === "StageFright" ? 0.94 : 1 + (h.composure - 12) * 0.01)
       : 1.0) * (wardNear ? 1.05 : 1.0) * (h.buffRed > 0 ? 1.12 : 1.0);
+    const myMacro = h.team === "Blue" ? st.blueMacro : st.redMacro;
+    const macroEdge = (myMacro === "EarlySkirmish" && st.matchSec < 390) ? 1.07
+      : (myMacro === "ScaleLate" && st.matchSec > 570) ? 1.05
+      : 1.0;
     const itemScale = 1 + h.itemDmgBonus + (h.lvl - 1) * 0.055;
-    const totalPower = handsMult * pocketMult * spikeMult * objBuffMult * clutchMult * itemScale;
+    const totalPower = handsMult * pocketMult * prefMult * shiftMult * spikeMult * objBuffMult * clutchMult * macroEdge * itemScale;
 
     const goal = getMobaTargetPoint(st, h);
 
@@ -11817,11 +12025,11 @@ function stepMoba(dt) {
         const greenSiege = h.champ.color === "Green" ? 1.15 : 1.0;
         const lateSiege = (teamBuff === "SovereignBaron" ? 1.40 : teamBuff === "KilnElder" ? 1.35 : 1.0) * (st.matchSec > 720 ? 1.35 : 1.0);
         const plateArmor = (targetKind === "turret" && tgt.tier === 1 && tgt.plates > 0 && st.matchSec < 480) ? 0.86 : 1.0;
-        // Cross-Map Objective Tradeoff! Undefended side-lane push while enemy is pulled to Mid-Map Pit gets +28% Split Siege!
+        // Cross-Map Objective Tradeoff! Undefended opposite-side push while enemy is pulled to TOP/BOT River Pit gets +28% Split Siege!
         const objWindow = !!st.boss || ((st.nextBossAt - st.matchSec) <= 22 && (st.nextBossAt - st.matchSec) > 0);
-        const enemiesNearPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - MOBA_PIT.x, e.y - MOBA_PIT.y) < 225).length;
-        const isCrossMap = targetKind === "turret" && objWindow && enemiesNearPit >= 1 && Math.hypot(tgt.x - MOBA_PIT.x, tgt.y - MOBA_PIT.y) > 195;
-        const crossMapMult = isCrossMap ? 1.28 : 1.0;
+        const enemiesNearPit = st.heroes.filter(e => e.team === enemyTeam && e.respawn <= 0 && Math.hypot(e.x - activePit.x, e.y - activePit.y) < 225).length;
+        const isCrossMap = targetKind === "turret" && objWindow && enemiesNearPit >= 1 && Math.hypot(tgt.x - activePit.x, tgt.y - activePit.y) > 210;
+        const crossMapMult = isCrossMap ? 1.40 : 1.0;
         if (isCrossMap) {
           const laneName = ["TOP", "MID", "BOT"][tgt.lane] || "SIDE";
           const objName = st.boss ? st.boss.name : MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)].name;
@@ -11849,9 +12057,12 @@ function stepMoba(dt) {
         if (targetKind === "boss" || targetKind === "herald") dmg *= myIdStats.objMult;
         if (targetKind === "camp" && h.idx === 1) dmg *= 1.50; // Jungler Smite/Pet fast camp clear!
       }
-      // Apply Role Durability / Armor Mitigation on incoming hero damage (Tanks soak 20% more!)
+      // Apply Role Durability / Armor Mitigation AND Boss Pit Armor Shred Debuff (+18% to +26% dmg taken)!
       if (targetKind === "hero" && tgt.roleProf) {
         dmg *= tgt.roleProf.dmgTakenMult;
+      }
+      if (targetKind === "hero" && tgt.pitShredTimer > 0) {
+        dmg *= (tgt.pitShredMult || 1.20);
       }
       // Absorb through Shield first!
       if (tgt.shield > 0) {
@@ -11870,7 +12081,7 @@ function stepMoba(dt) {
           const nearAttackers = st.heroes.filter(a => a.team === h.team && a.respawn <= 0 && Math.hypot(a.x - tgt.x, a.y - tgt.y) < 165);
           const share = Math.round(plateGold / Math.max(1, nearAttackers.length));
           nearAttackers.forEach(a => { a.gold += share; });
-          const isCrossPlate = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(tgt.x - MOBA_PIT.x, tgt.y - MOBA_PIT.y) > 195);
+          const isCrossPlate = !!(st.objLedger && !st.objLedger.resolved && Math.hypot(tgt.x - activePit.x, tgt.y - activePit.y) > 210);
           if (isCrossPlate) {
             st.objLedger.plates += 1;
             st.objLedger.crossGold += plateGold;
@@ -11955,8 +12166,8 @@ function stepMoba(dt) {
           h.charge = 0; h.castFlash = 0.54;
           h.castLabel = `★ ${h.champ.odName || "OVERDRIVE"}`; h.castLabelTimer = 1.35;
           h.lungeX = Math.cos(aimAng) * 6; h.lungeY = Math.sin(aimAng) * 6;
-          if (Math.hypot(h.x - MOBA_PIT.x, h.y - MOBA_PIT.y) < 225) {
-            st.pitCastLine = `★ ${h.team.toUpperCase()} ${h.champ.name.split(",")[0]} unleashes ${h.champ.odName || "OVERDRIVE"} into the Pit fight!`;
+          if (Math.hypot(h.x - activePit.x, h.y - activePit.y) < 225) {
+            st.pitCastLine = `★ ${h.team.toUpperCase()} ${h.champ.name.split(",")[0]} unleashes ${h.champ.odName || "OVERDRIVE"} into the ${activePit.side} Pit fight!`;
             st.pitCastTimer = 2.6;
           }
           const odBase = (h.champ.sigDmg || 110) * (h.champ.odDmgMult || 1.45);
@@ -12100,7 +12311,7 @@ function stepMoba(dt) {
             st.boss = null;
             st.nextBossIdx = Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx + 1);
             st.nextBossAt = st.matchSec + (b.power >= 3 ? 195 : 140);
-            spawnMobaSparks(st, MOBA_PIT.x, MOBA_PIT.y, b.color, 18, 85);
+            spawnMobaSparks(st, b.x, b.y, b.color, 18, 85);
             let bossTeamGold = 375;
             if (b.id === "EmberGrubs") {
               if (h.team === "Blue") st.blueGrubs++; else st.redGrubs++;
@@ -12185,11 +12396,11 @@ function stepMoba(dt) {
   for (let i = 0; i < st.heroes.length; i++) {
     const a = st.heroes[i];
     if (a.respawn > 0 || a.dash) continue;
-    const aInPit = Math.hypot(a.x - MOBA_PIT.x, a.y - MOBA_PIT.y) < 195;
+    const aInPit = Math.hypot(a.x - activePit.x, a.y - activePit.y) < 195;
     for (let j = i + 1; j < st.heroes.length; j++) {
       const b = st.heroes[j];
       if (b.respawn > 0 || b.dash) continue;
-      const minSep = (aInPit || Math.hypot(b.x - MOBA_PIT.x, b.y - MOBA_PIT.y) < 195) ? 38 : 26;
+      const minSep = (aInPit || Math.hypot(b.x - activePit.x, b.y - activePit.y) < 195) ? 38 : 26;
       const dx = b.x - a.x, dy = b.y - a.y;
       const d = Math.hypot(dx, dy);
       if (d > 0.5 && d < minSep) {
@@ -12427,7 +12638,7 @@ function syncMobaHud() {
       const bankTxt = gBanked > 0 ? ` · <span style="color:#4ade80">+${gBanked}g banked</span>` : "";
       cmEl.classList.remove("hidden");
       cmEl.style.borderColor = cm.team === "Blue" ? "#38bdf8" : "#f87171";
-      cmEl.innerHTML = `⚡ CROSS-MAP TRADE: <strong style="color:${cm.team === "Blue" ? "#7dd3fc" : "#fca5a5"}">${cm.team.toUpperCase()} ${cm.role} (${cm.heroName})</strong> pushing <strong>${cm.laneName} T (${cm.turretHpPct}% HP · +28% Siege)</strong>${bankTxt} during ${cm.objName}!`;
+      cmEl.innerHTML = `⚡ CROSS-MAP TRADE: <strong style="color:${cm.team === "Blue" ? "#7dd3fc" : "#fca5a5"}">${cm.team.toUpperCase()} ${cm.role} (${cm.heroName})</strong> pushing <strong>${cm.laneName} T (${cm.turretHpPct}% HP · +40% Siege)</strong>${bankTxt} during ${cm.objName}!`;
     } else {
       cmEl.classList.add("hidden");
     }
@@ -12643,72 +12854,54 @@ function renderMobaCanvas() {
     ctx.restore();
   });
 
-  // 4. River Objective Pit & Escalating Boss (Engraved Sanctum Pit Arena Stage when Focused + Cleave Telegraph!)
+  // 4. Dual Off-Center River Objective Pits (TOP PIT: Grubs/Herald/Baron | BOT PIT: Drake/Elder — Mid Lane Stays Open!)
+  const activePit = getMobaActivePit(st);
   ctx.save();
-  if (camZ > 1.30) {
-    // Hades-Style Mid-Map Sanctum Boss Arena Floor & Engraved Brass Compass Ring!
-    const arenaGrad = ctx.createRadialGradient(MOBA_PIT.x, MOBA_PIT.y, 16, MOBA_PIT.x, MOBA_PIT.y, 132);
-    arenaGrad.addColorStop(0, st.boss ? "rgba(22, 12, 28, 0.54)" : "rgba(12, 16, 26, 0.42)");
-    arenaGrad.addColorStop(0.72, "rgba(10, 14, 22, 0.28)");
-    arenaGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = arenaGrad;
-    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 136, 108, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "rgba(200, 164, 93, 0.34)"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 118, 92, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = st.boss ? `${st.boss.color}66` : "rgba(200, 164, 93, 0.22)"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 6]);
-    ctx.beginPath(); ctx.ellipse(MOBA_PIT.x, MOBA_PIT.y, 72, 56, 0, 0, Math.PI * 2); ctx.stroke();
+  [MOBA_TOP_PIT, MOBA_BOT_PIT].forEach(pit => {
+    const isAct = pit.side === activePit.side;
+    const pitAccent = isAct ? (st.boss ? st.boss.color : "#facc15") : "rgba(148, 163, 184, 0.34)";
+    // Subtle sculpted river-pit alcove stone rim
+    ctx.fillStyle = isAct ? "rgba(15, 11, 24, 0.52)" : "rgba(10, 14, 22, 0.36)";
+    ctx.beginPath(); ctx.arc(pit.x, pit.y, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pitAccent;
+    ctx.lineWidth = isAct ? (st.boss ? 2.5 : 1.7) : 1.1;
+    ctx.setLineDash(isAct ? [6, 5] : [3, 6]);
+    ctx.beginPath(); ctx.arc(pit.x, pit.y, 36, tNow * (isAct ? 0.45 : 0.15), tNow * (isAct ? 0.45 : 0.15) + Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    // 8 Brass Compass Ticks around Pit Perimeter
-    for (let k = 0; k < 8; k++) {
-      const a = (Math.PI / 4) * k;
-      ctx.strokeStyle = "rgba(234, 208, 140, 0.38)"; ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(MOBA_PIT.x + Math.cos(a) * 112, MOBA_PIT.y + Math.sin(a) * 87);
-      ctx.lineTo(MOBA_PIT.x + Math.cos(a) * 124, MOBA_PIT.y + Math.sin(a) * 97);
-      ctx.stroke();
-    }
-  }
-  ctx.strokeStyle = st.boss ? st.boss.color : "rgba(250, 204, 21, 0.35)";
-  ctx.lineWidth = st.boss ? 2.4 : 1.5;
-  ctx.setLineDash([6, 5]);
-  ctx.beginPath(); ctx.arc(MOBA_PIT.x, MOBA_PIT.y, 36, tNow * 0.4, tNow * 0.4 + Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
+    ctx.fillStyle = isAct ? "rgba(254, 240, 138, 0.85)" : "rgba(148, 163, 184, 0.55)";
+    ctx.font = "900 8px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(pit.side === "TOP" ? "TOP PIT · HERALD/BARON" : "BOT PIT · DRAKE/ELDER", pit.x, pit.y + 46);
+  });
   if (st.boss) {
     const b = st.boss;
-    // Boss Sweeping Cleave Wind-Up Telegraph Ring!
+    // Boss Sweeping Cleave Wind-Up Telegraph Ring (signals incoming Boss damage + Pit Armor Shred!)
     if (b.atkCd < 0.48) {
       const teleP = clamp(1 - b.atkCd / 0.48, 0, 1);
-      ctx.fillStyle = `rgba(249, 115, 22, ${0.06 + teleP * 0.14})`;
-      ctx.strokeStyle = b.color; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(b.x, b.y, 32 + teleP * 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.08 + teleP * 0.16})`;
+      ctx.strokeStyle = b.color; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 34 + teleP * 54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     const pulse = 22 + Math.sin(tNow * 5) * 2.5;
-    if (camZ > 1.45 && b.id === "KilnHerald" && IMG_CACHE.spr_ram && IMG_CACHE.spr_ram.complete && IMG_CACHE.spr_ram.naturalWidth > 0) {
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
-      ctx.beginPath(); ctx.ellipse(b.x, b.y + 12, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.drawImage(IMG_CACHE.spr_ram, b.x - 32, b.y - 36, 64, 52);
-    } else {
-      const bGlow = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, pulse + 16);
-      bGlow.addColorStop(0, `${b.color}88`); bGlow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = bGlow; ctx.beginPath(); ctx.arc(b.x, b.y, pulse + 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(15, 10, 22, 0.94)";
-      ctx.beginPath(); ctx.arc(b.x, b.y, pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = b.color; ctx.lineWidth = 2.8; ctx.stroke();
-      ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.icon, b.x, b.y + 6);
-    }
-    if (camZ < 1.35) {
+    const bGlow = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, pulse + 16);
+    bGlow.addColorStop(0, `${b.color}88`); bGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = bGlow; ctx.beginPath(); ctx.arc(b.x, b.y, pulse + 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(15, 10, 22, 0.94)";
+    ctx.beginPath(); ctx.arc(b.x, b.y, pulse, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = b.color; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.fillText(b.icon, b.x, b.y + 6);
+    if (camZ < 1.25) {
       const bp = Math.max(0, b.hp / b.maxHp);
-      ctx.fillStyle = "#090b10"; ctx.fillRect(b.x - 36, b.y - 34, 72, 7);
-      ctx.fillStyle = b.color; ctx.fillRect(b.x - 35, b.y - 33, 70 * bp, 5);
+      ctx.fillStyle = "#090b10"; ctx.fillRect(b.x - 38, b.y - 34, 76, 7);
+      ctx.fillStyle = b.color; ctx.fillRect(b.x - 37, b.y - 33, 74 * bp, 5);
       ctx.fillStyle = "#ffffff"; ctx.font = "900 9px sans-serif";
       ctx.fillText(`${b.stars} ${b.name.toUpperCase()}`, b.x, b.y - 38);
     }
   } else {
     const nextDef = MOBA_BOSS_SCHEDULE[Math.min(MOBA_BOSS_SCHEDULE.length - 1, st.nextBossIdx)];
     const rem = Math.max(0, Math.ceil(st.nextBossAt - st.matchSec));
-    ctx.fillStyle = rem <= 20 ? "#fde047" : "rgba(234, 208, 140, 0.65)";
+    ctx.fillStyle = rem <= 20 ? "#fde047" : "rgba(234, 208, 140, 0.85)";
     ctx.font = "900 9.5px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`${nextDef.icon} ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, "0")}`, MOBA_PIT.x, MOBA_PIT.y + 3);
+    ctx.fillText(`${nextDef.icon} ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, "0")}`, activePit.x, activePit.y + 3);
   }
   ctx.restore();
 
@@ -13184,9 +13377,9 @@ function renderMobaCanvas() {
     // Dedicated Arena Projection: Maps live MOBA Pit coordinates into wide, uncluttered Sanctum Courtyard!
     // Keeps action safely clear of Top Boss Bar (y>=135), Bottom Caster Bar (y<=435) & Bottom-Right Radar (x<=725)!
     const pitCx = 445, pitCy = 294;
-    const inPit = (wx, wy) => Math.hypot(wx - MOBA_PIT.x, wy - MOBA_PIT.y) < 245;
-    const projX = wx => clamp(pitCx + (wx - MOBA_PIT.x) * 2.18, 86, 720);
-    const projY = wy => clamp(pitCy + (wy - MOBA_PIT.y) * 1.46, 138, 434);
+    const inPit = (wx, wy) => Math.hypot(wx - activePit.x, wy - activePit.y) < 245;
+    const projX = wx => clamp(pitCx + (wx - activePit.x) * 2.18, 86, 720);
+    const projY = wy => clamp(pitCy + (wy - activePit.y) * 1.46, 138, 434);
 
     // Subtle Blue West vs Red East Team Arena Lighting + Engraved Golden Sanctum Pit Floor Ring
     const westLight = ctx.createRadialGradient(210, pitCy, 15, 210, pitCy, 250);
@@ -13335,6 +13528,11 @@ function renderMobaCanvas() {
         ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(sx, sy - 38, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
+      if (h.pitShredTimer > 0) {
+        ctx.strokeStyle = "rgba(251, 113, 133, 0.90)"; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.ellipse(sx, sy + 6, 36, 13.5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
       if (h.stunTimer > 0) {
         ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.ellipse(sx, sy - 86, 18, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
@@ -13351,6 +13549,21 @@ function renderMobaCanvas() {
       ctx.fillStyle = h.team === "Blue" ? "#38bdf8" : "#ef4444"; ctx.fillRect(bX, bY, bW * hpPct, 5.5);
       if (shPct > 0) { ctx.fillStyle = "#fef08a"; ctx.fillRect(bX + bW * Math.min(hpPct, 1 - shPct), bY, bW * shPct, 5.5); }
       ctx.fillStyle = h.charge >= 100 ? "#fde047" : "#a855f7"; ctx.fillRect(bX, bY + 6.5, bW * (h.charge / 100), 2.5);
+
+      // Pulsing Crimson Pit Armor Shred Debuff Pill (warns that Boss attackers take +18% to +26% extra damage!)
+      if (h.pitShredTimer > 0) {
+        const shredLbl = `🔻SHRED +${Math.round(((h.pitShredMult || 1.2) - 1) * 100)}%`;
+        ctx.save();
+        ctx.font = "900 8.5px sans-serif";
+        const sw = ctx.measureText(shredLbl).width + 10;
+        const sxp = sx - sw * 0.5, syp = (h.castLabelTimer > 0 && h.castLabel) ? (bY - 36) : (bY - 16);
+        ctx.fillStyle = "rgba(88, 12, 24, 0.95)";
+        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 1.3;
+        ctx.fillRect(sxp, syp, sw, 13.5); ctx.strokeRect(sxp, syp, sw, 13.5);
+        ctx.fillStyle = "#fecdd3"; ctx.textAlign = "center";
+        ctx.fillText(shredLbl, sx, syp + 10);
+        ctx.restore();
+      }
 
       // Bold Spell Cast Callout Pill right above HP bar when casting an Active or Ultimate!
       if (h.castLabelTimer > 0 && h.castLabel) {
@@ -13457,22 +13670,22 @@ function renderMobaCanvas() {
     // Top-Left LIVE SANCTUM PIT STAGE Broadcast Badge
     ctx.fillStyle = "rgba(9, 12, 22, 0.92)";
     ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.6;
-    ctx.fillRect(12, 12, 232, 26); ctx.strokeRect(12, 12, 232, 26);
+    ctx.fillRect(12, 12, 248, 26); ctx.strokeRect(12, 12, 248, 26);
     ctx.fillStyle = (Math.sin(tNow * 7) > 0) ? "#ef4444" : "#fca5a5";
     ctx.beginPath(); ctx.arc(24, 25, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fde047"; ctx.font = "900 10.5px sans-serif"; ctx.textAlign = "left";
-    ctx.fillText(`🎬 SANCTUM PIT STAGE · LIVE`, 35, 29);
+    ctx.fillText(`🎬 ${activePit.label} · LIVE`, 35, 29);
 
-    // Top-Center Bold Broadcast Boss Health Bar with SMITE (900 HP) Execution Threshold Marker!
+    // Top-Center Bold Broadcast Boss Health Bar with SMITE (900 HP) Threshold & Armor Shred Warning!
     if (st.boss) {
       const b = st.boss;
-      const bw = 350, bh = 18, bx = (w - bw) * 0.5, by = st.ribbon ? 68 : 42;
+      const bw = 370, bh = 18, bx = (w - bw) * 0.5, by = st.ribbon ? 68 : 42;
       const bp = clamp(b.hp / b.maxHp, 0, 1);
       ctx.fillStyle = "rgba(7, 9, 16, 0.94)";
       ctx.strokeStyle = b.color; ctx.lineWidth = 2;
       ctx.fillRect(bx - 4, by - 22, bw + 8, bh + 28); ctx.strokeRect(bx - 4, by - 22, bw + 8, bh + 28);
-      ctx.fillStyle = "#ffffff"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "left";
-      ctx.fillText(`${b.icon} ${b.stars} ${b.name.toUpperCase()} · ${b.timingTag || ""}`, bx + 2, by - 7);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 10.5px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`${b.icon} ${b.stars} ${b.name.toUpperCase()} · 🔻SHRED +${Math.round((b.shredPct || 0.20) * 100)}%`, bx + 2, by - 7);
       ctx.fillStyle = "#fde047"; ctx.textAlign = "right";
       ctx.fillText(`${Math.max(0, Math.round(b.hp)).toLocaleString()} / ${b.maxHp.toLocaleString()} HP`, bx + bw - 2, by - 7);
       ctx.fillStyle = "#111827"; ctx.fillRect(bx, by, bw, bh);
@@ -13532,7 +13745,7 @@ function renderMobaCanvas() {
       if (hasSplit) {
         ctx.fillStyle = L.crossTeam === "Blue" ? "#7dd3fc" : "#fca5a5";
         ctx.font = "900 9px sans-serif";
-        const gTxt = L.crossGold > 0 ? ` · +${L.crossGold}g` : " · +28% SIEGE";
+        const gTxt = L.crossGold > 0 ? ` · +${L.crossGold}g` : " · +40% SIEGE";
         ctx.fillText(`⚡ ${L.crossTeam.toUpperCase()} ${L.crossRole} → ${L.crossLane} (${L.turretHpPct}%${gTxt})`, mmX + 3, cardY + 42);
       } else {
         ctx.fillStyle = "#94a3b8"; ctx.font = "700 8.5px sans-serif";
@@ -13573,13 +13786,18 @@ function renderMobaCanvas() {
       ctx.strokeStyle = "#05070c"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(mmX + ch.x * sx, mmY + ch.y * sy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
-    // Glowing Gold Pit Cam Viewport Rectangle!
+    // Dual River Pit markers + Glowing Gold Active Pit Cam Viewport Rectangle!
+    [MOBA_TOP_PIT, MOBA_BOT_PIT].forEach(p => {
+      const isAct = p.side === activePit.side;
+      ctx.strokeStyle = isAct ? "#facc15" : "rgba(148,163,184,0.45)"; ctx.lineWidth = isAct ? 1.5 : 1;
+      ctx.beginPath(); ctx.arc(mmX + p.x * sx, mmY + p.y * sy, isAct ? 5.5 : 4.0, 0, Math.PI * 2); ctx.stroke();
+    });
     const vw = (w / camZ) * sx, vh = (h / camZ) * sy;
     ctx.strokeStyle = "rgba(250, 204, 21, 0.90)"; ctx.lineWidth = 1.4;
-    ctx.strokeRect(mmX + MOBA_PIT.x * sx - vw * 0.5, mmY + MOBA_PIT.y * sy - vh * 0.5, vw, vh);
-    // Pulsing Gold Pit-to-Side Cross-Map Trade Vector + Beacon on Minimap!
+    ctx.strokeRect(mmX + activePit.x * sx - vw * 0.5, mmY + activePit.y * sy - vh * 0.5, vw, vh);
+    // Pulsing Gold Diagonal Pit-to-Opposite-Lane Cross-Map Trade Vector + Beacon on Minimap!
     if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
-      const pitMx = mmX + MOBA_PIT.x * sx, pitMy = mmY + MOBA_PIT.y * sy;
+      const pitMx = mmX + activePit.x * sx, pitMy = mmY + activePit.y * sy;
       const cmx = mmX + st.crossMapTrade.x * sx, cmy = mmY + st.crossMapTrade.y * sy;
       ctx.save();
       ctx.strokeStyle = "rgba(250, 204, 21, 0.85)"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
@@ -13594,11 +13812,11 @@ function renderMobaCanvas() {
     }
     ctx.restore();
   } else if (st.crossMapTrade && st.crossMapTrade.timer > 0) {
-    // FULL-MAP OVERVIEW: Make active Cross-Map Tradeoff visually unmistakable with Pit-to-Turret Trade Vector!
+    // FULL-MAP OVERVIEW: Make active Diagonal Cross-Map Tradeoff visually unmistakable (TOP Pit ↔ BOT Tower / BOT Pit ↔ TOP Tower)!
     const cm = st.crossMapTrade;
     ctx.save();
-    ctx.strokeStyle = "rgba(250, 204, 21, 0.65)"; ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
-    ctx.beginPath(); ctx.moveTo(MOBA_PIT.x, MOBA_PIT.y); ctx.lineTo(cm.x, cm.y); ctx.stroke();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.72)"; ctx.lineWidth = 2.4; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(activePit.x, activePit.y); ctx.lineTo(cm.x, cm.y); ctx.stroke();
     ctx.setLineDash([]);
     const pR = 26 + Math.sin(tNow * 8) * 5;
     ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.4;
